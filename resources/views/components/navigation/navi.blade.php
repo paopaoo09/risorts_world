@@ -8,8 +8,6 @@
                 onclick="document.getElementById('nav-links').classList.toggle('open')">
             ☰
         </button>
-
-        <!-- Left Navigation Links -->
         <ul class="nav-links" id="nav-links">
             <li>
                 <a href="{{ url('/') }}"

@@ -2,6 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+    .auth-label {
+        @apply mb-1.5 flex items-center gap-2 text-sm font-semibold text-[#1d3b6e];
+    }
+
+    .auth-input {
+        @apply mt-1.5 block w-full rounded-full border border-[#b8d6dd] bg-white/90 px-5 py-3 text-base text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#1d3b6e] focus:ring-2 focus:ring-[#1d3b6e]/15;
+    }
+
+    .auth-checkbox {
+        @apply h-4 w-4 rounded border-[#b8d6dd] text-[#9b111e] focus:ring-[#9b111e]/30;
+    }
+
+    .auth-link {
+        @apply text-[#9b111e] underline-offset-2 hover:underline;
+    }
+
+    .auth-btn {
+        @apply mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#9b111e] px-5 py-3.5 text-base font-semibold text-white shadow-md transition hover:bg-[#7a0d17] focus:outline-none focus:ring-2 focus:ring-[#9b111e]/40 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .auth-rise {
+        animation: auth-rise 0.45s ease-out both;
+    }
+
+    .auth-hero {
+        filter: saturate(0.92) contrast(1.02);
+    }
+}
+
+@keyframes auth-rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 :root {
     --navy: #0b2a6b;
     --red: #8b0000;

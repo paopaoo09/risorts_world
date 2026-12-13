@@ -10,7 +10,7 @@ use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Auth\GoogleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Customer\ReservationController;
+use App\Http\Controllers\Customer\ReservationController as CustomerReservationController;
 
 // Sign in with Google
 Route::middleware('guest')->group(function () {
@@ -37,9 +37,9 @@ Route::middleware([
 
 
     // Reservation page
-       Route::get('/reservation', [ReservationController::class, 'create'])->name('reservation.create');
-    Route::post('/reservation', [ReservationController::class, 'store'])->name('reservation.store');
-    Route::get('/reservation/confirmed', [ReservationController::class, 'confirmed'])->name('reservation.confirmed');
+    Route::get('/reservation', [CustomerReservationController::class, 'create'])->name('reservation.create');
+    Route::post('/reservation', [CustomerReservationController::class, 'store'])->name('reservation.store');
+    Route::get('/reservation/confirmed', [CustomerReservationController::class, 'confirmed'])->name('reservation.confirmed');
 //unchanged baba
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])

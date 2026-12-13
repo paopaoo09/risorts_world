@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\AccommodationController;
+use App\Http\Controllers\Admin\AmenityController;
+use App\Http\Controllers\Admin\PackageController;
+use App\Http\Controllers\Admin\ReservationController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Auth\GoogleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -28,7 +35,54 @@ Route::middleware([
     })->name('dashboard');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->name('dashboard');
+        Route::get('/accommodations', [AccommodationController::class, 'index'])
+            ->name('accommodations.index');
+        Route::post('/accommodations', [AccommodationController::class, 'store'])
+            ->name('accommodations.store');
+        Route::delete('/accommodations/{accommodation}', [AccommodationController::class, 'destroy'])
+            ->name('accommodations.destroy');
+        Route::patch('/accommodations/{accommodation}', [AccommodationController::class, 'update'])
+            ->name('accommodations.update');
+        Route::get('/amenities', [AmenityController::class, 'index'])
+            ->name('amenities.index');
+        Route::post('/amenities', [AmenityController::class, 'store'])
+            ->name('amenities.store');
+        Route::delete('/amenities/{amenity}', [AmenityController::class, 'destroy'])
+            ->name('amenities.destroy');
+        Route::patch('/amenities/{amenity}', [AmenityController::class, 'update'])
+            ->name('amenities.update');
+        Route::get('/packages', [PackageController::class, 'index'])
+            ->name('packages.index');
+        Route::post('/packages', [PackageController::class, 'store'])
+            ->name('packages.store');
+        Route::delete('/packages/{package}', [PackageController::class, 'destroy'])
+            ->name('packages.destroy');
+        Route::patch('/packages/{package}', [PackageController::class, 'update'])
+            ->name('packages.update');
+        Route::get('/reservations', [ReservationController::class, 'index'])
+            ->name('reservations.index');
+        Route::patch('/reservations/{reservation}/status', [ReservationController::class, 'updateStatus'])
+            ->name('reservations.update-status');
+        Route::post('/reservations', [ReservationController::class, 'store'])
+            ->name('reservations.store');
+        Route::delete('/reservations/{reservation}', [ReservationController::class, 'destroy'])
+            ->name('reservations.destroy');
+        Route::patch('/reservations/{reservation}', [ReservationController::class, 'update'])
+            ->name('reservations.update');
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
+        Route::post('/users', [UserController::class, 'store'])
+            ->name('users.store');
+        Route::patch('/users/{user}/status', [UserController::class, 'updateStatus'])
+            ->name('users.update-status');
+        Route::patch('/users/{user}', [UserController::class, 'update'])
+            ->name('users.update');
+        Route::get('/logs', [LogController::class, 'index'])
+            ->name('logs.index');
+        Route::patch('/logs/{log}', [LogController::class, 'update'])
+            ->name('logs.update');
     });
 
     Route::middleware('role:admin,employee')->prefix('employee')->name('employee.')->group(function () {

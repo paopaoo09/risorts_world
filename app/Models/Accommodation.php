@@ -11,6 +11,7 @@ class Accommodation extends Model
 
     protected $fillable = [
         'accommodation_name', 
+        'accommodation_type',
         'description', 
         'capacity', 
         'price_per_night', 

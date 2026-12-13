@@ -21,10 +21,17 @@ class CreateNewUser implements CreatesNewUsers
     {
         Validator::make($input, [
             'full_name' => ['required', 'string', 'max:255'],
-            'username' => ['required', 'string', 'alpha_dash', 'max:255', 'unique:users'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'username' => ['required', 'string', 'alpha_dash', 'max:255', 'unique:users,username'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => $this->passwordRules(),
-            'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
+            'password_confirmation' => ['required', 'string', 'same:password'],
+            'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature()
+                ? ['required', 'accepted']
+                : [],
+        ], [
+            'username.alpha_dash' => 'The username may only contain letters, numbers, dashes and underscores.',
+            'password_confirmation.same' => 'The password confirmation does not match.',
+            'terms.accepted' => 'You must accept the Terms of Service and Privacy Policy.',
         ])->validate();
 
         // Public sign-ups are always customers; staff accounts are created by an admin.

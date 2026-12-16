@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Employee\EmpDashboardController;
+use App\Http\Controllers\Employee\EmpAccommodationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Customer\ReservationController as CustomerReservationController;
@@ -21,9 +23,19 @@ Route::middleware('guest')->group(function () {
 Route::get('/', function () {
     return view('welcome');
 });
+
 Route::get('/footer', function () {
     return view('footer-preview');
 });
+
+// TEMPORARY: Open route to view Employee Dashboard without login
+// Delete this once login is working and uncomment the route inside the middleware below
+Route::get('/employee/dashboard', [EmpDashboardController::class, 'index'])
+    ->name('employee.dashboard');
+
+Route::get('/employee/accommodations', [EmpAccommodationController::class, 'index'])
+    ->name('employee.accommodations.index');
+
 Route::view('/general-policy', 'pages.policy')->name('general-policy');
 Route::view('/privacy-policy', 'pages.privacypolicy')->name('privacy-policy');
 Route::middleware([
@@ -93,7 +105,8 @@ Route::middleware([
     });
 
     Route::middleware('role:admin,employee')->prefix('employee')->name('employee.')->group(function () {
-        Route::view('/dashboard', 'employee.dashboard')->name('dashboard');
+        // Uncomment this once login is ready:
+        // Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     });
 
     Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {

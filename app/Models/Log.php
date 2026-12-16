@@ -12,8 +12,16 @@ class Log extends Model
     protected $fillable = [
         'user_id',
         'action',
-        'DateTime',
+        'created_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
+    }
 
     public function user(): BelongsTo
     {

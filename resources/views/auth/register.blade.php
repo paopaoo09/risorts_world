@@ -28,7 +28,10 @@
         </div>
     </x-slot:showcase>
 
-    <form method="POST" action="{{ route('register') }}" x-data="{ busy: false }" @submit="busy = true" class="mt-5 space-y-3.5 [@media(max-height:820px)]:mt-3 [@media(max-height:820px)]:space-y-2.5">
+    <form method="POST" action="{{ route('register') }}"
+          x-data="{ busy: false, password: '', confirmation: '', mismatch: false }"
+          @submit="if (password !== confirmation) { $event.preventDefault(); mismatch = true } else { busy = true }"
+          class="mt-5 space-y-3.5 [@media(max-height:820px)]:mt-3 [@media(max-height:820px)]:space-y-2.5">
         @csrf
 
         <div class="grid gap-3.5 sm:grid-cols-2">
@@ -51,11 +54,18 @@
         </div>
 
         <div class="grid gap-3.5 sm:grid-cols-2">
-            <x-auth-password autocomplete="new-password" placeholder="Create a password" />
+            <x-auth-password x-model="password" @input="mismatch = false"
+                             autocomplete="new-password" placeholder="Create a password"
+                             minlength="8" />
             <x-auth-password id="password_confirmation" name="password_confirmation" label="Confirm Password"
-                             autocomplete="new-password" placeholder="Repeat password" />
+                             x-model="confirmation" @input="mismatch = false"
+                             autocomplete="new-password" placeholder="Repeat password"
+                             minlength="8" />
         </div>
         <p class="!mt-1.5 pl-5 text-xs text-slate-400">Use at least 8 characters.</p>
+        <p x-show="mismatch" x-cloak role="alert" class="!mt-1.5 pl-5 text-xs font-semibold text-[#9b111e]">
+            Passwords do not match.
+        </p>
 
         @if (Laravel\Jetstream\Jetstream::hasTermsAndPrivacyPolicyFeature())
             <label for="terms" class="flex items-start gap-2 text-sm text-slate-700">

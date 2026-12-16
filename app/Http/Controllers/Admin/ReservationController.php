@@ -1,0 +1,235 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Accommodation;
+use App\Models\Reservation;
+use App\Models\User;
+use App\Support\AdminActivityLogger;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+
+class ReservationController extends Controller
+{
+    public function index(Request $request)
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:Pending,Approved,Denied,All'],
+        ]);
+
+        $search = trim($filters['search'] ?? '');
+        $status = $filters['status'] ?? 'Pending';
+
+        $reservations = Reservation::query()
+            ->with(['user', 'accommodation'])
+            ->when($status !== 'All', fn ($query) => $query->where('reservation_status', $status))
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->whereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('full_name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    })
+                        ->orWhereHas('accommodation', function ($accommodationQuery) use ($search) {
+                            $accommodationQuery->where('accommodation_name', 'like', "%{$search}%");
+                        });
+
+                    if (ctype_digit($search)) {
+                        $query->orWhere('reservation_id', (int) $search);
+                    }
+                });
+            })
+            ->latest('reservation_id')
+            ->paginate(5)
+            ->withQueryString();
+
+        $counts = [
+            'Pending' => Reservation::where('reservation_status', 'Pending')->count(),
+            'Approved' => Reservation::where('reservation_status', 'Approved')->count(),
+            'Denied' => Reservation::where('reservation_status', 'Denied')->count(),
+            'All' => Reservation::count(),
+        ];
+
+        $accommodations = Accommodation::orderBy('accommodation_name')->get();
+
+        return view('admin.reservations.index', compact(
+            'reservations',
+            'counts',
+            'status',
+            'accommodations',
+        ));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'customer_name' => ['required', 'string', 'max:255'],
+            'customer_email' => ['required', 'email', 'max:255'],
+            'accommodation_id' => ['required', 'integer', 'exists:accommodations,accommodation_id'],
+            'check_in_date' => ['required', 'date'],
+            'check_out_date' => ['required', 'date', 'after:check_in_date'],
+            'guest_count' => ['required', 'integer', 'min:1', 'max:100'],
+            'reservation_status' => ['required', 'in:Pending,Approved,Denied'],
+        ]);
+
+        $accommodation = Accommodation::findOrFail($validated['accommodation_id']);
+
+        if ($validated['guest_count'] > $accommodation->capacity) {
+            return back()
+                ->withErrors([
+                    'guest_count' => "This accommodation can host up to {$accommodation->capacity} guests.",
+                ])
+                ->withInput();
+        }
+
+        $checkIn = Carbon::parse($validated['check_in_date']);
+        $checkOut = Carbon::parse($validated['check_out_date']);
+        $nights = max(1, $checkIn->diffInDays($checkOut));
+
+        $reservationId = DB::transaction(function () use ($validated, $accommodation, $nights) {
+            $customer = User::where('email', $validated['customer_email'])->first();
+
+            if (! $customer) {
+                $usernameBase = Str::slug(Str::before($validated['customer_email'], '@'));
+                $username = $usernameBase ?: 'guest';
+                $suffix = 1;
+
+                while (User::where('username', $username)->exists()) {
+                    $username = "{$usernameBase}{$suffix}";
+                    $suffix++;
+                }
+
+                $customer = User::create([
+                    'full_name' => $validated['customer_name'],
+                    'username' => $username,
+                    'email' => $validated['customer_email'],
+                    'password' => Hash::make(Str::random(32)),
+                    'role' => User::ROLE_CUSTOMER,
+                ]);
+            } else {
+                $customer->update(['full_name' => $validated['customer_name']]);
+            }
+
+            return Reservation::create([
+                'user_id' => $customer->user_id,
+                'accommodation_id' => $accommodation->accommodation_id,
+                'check_in_date' => $validated['check_in_date'],
+                'check_out_date' => $validated['check_out_date'],
+                'guest_count' => $validated['guest_count'],
+                'total_price' => $accommodation->price_per_night * $nights,
+                'reservation_status' => $validated['reservation_status'],
+            ]);
+        });
+
+        AdminActivityLogger::record(
+            "Added reservation #{$reservationId->reservation_id} for {$validated['customer_name']}",
+        );
+
+        return redirect()
+            ->route('admin.reservations.index', ['status' => 'Pending'])
+            ->with('status', 'Reservation added successfully.');
+    }
+
+    public function update(Request $request, Reservation $reservation)
+    {
+        $validated = $request->validate([
+            'customer_name' => ['required', 'string', 'max:255'],
+            'customer_email' => ['required', 'email', 'max:255'],
+            'accommodation_id' => ['required', 'integer', 'exists:accommodations,accommodation_id'],
+            'check_in_date' => ['required', 'date'],
+            'check_out_date' => ['required', 'date', 'after:check_in_date'],
+            'guest_count' => ['required', 'integer', 'min:1', 'max:100'],
+            'reservation_status' => ['required', 'in:Pending,Approved,Denied'],
+        ]);
+
+        $accommodation = Accommodation::findOrFail($validated['accommodation_id']);
+
+        if ($validated['guest_count'] > $accommodation->capacity) {
+            return back()
+                ->withErrors([
+                    'guest_count' => "This accommodation can host up to {$accommodation->capacity} guests.",
+                ])
+                ->withInput();
+        }
+
+        $checkIn = Carbon::parse($validated['check_in_date']);
+        $checkOut = Carbon::parse($validated['check_out_date']);
+        $nights = max(1, $checkIn->diffInDays($checkOut));
+
+        DB::transaction(function () use ($validated, $reservation, $accommodation, $nights) {
+            $customer = User::where('email', $validated['customer_email'])->first();
+
+            if (! $customer) {
+                $usernameBase = Str::slug(Str::before($validated['customer_email'], '@'));
+                $username = $usernameBase ?: 'guest';
+                $suffix = 1;
+
+                while (User::where('username', $username)->exists()) {
+                    $username = "{$usernameBase}{$suffix}";
+                    $suffix++;
+                }
+
+                $customer = User::create([
+                    'full_name' => $validated['customer_name'],
+                    'username' => $username,
+                    'email' => $validated['customer_email'],
+                    'password' => Hash::make(Str::random(32)),
+                    'role' => User::ROLE_CUSTOMER,
+                ]);
+            } else {
+                $customer->update(['full_name' => $validated['customer_name']]);
+            }
+
+            $reservation->update([
+                'user_id' => $customer->user_id,
+                'accommodation_id' => $accommodation->accommodation_id,
+                'check_in_date' => $validated['check_in_date'],
+                'check_out_date' => $validated['check_out_date'],
+                'guest_count' => $validated['guest_count'],
+                'total_price' => $accommodation->price_per_night * $nights,
+                'reservation_status' => $validated['reservation_status'],
+            ]);
+        });
+
+        AdminActivityLogger::record(
+            "Updated reservation #{$reservation->reservation_id}",
+        );
+
+        return redirect()
+            ->route('admin.reservations.index', ['status' => 'Pending'])
+            ->with('status', 'Reservation updated successfully.');
+    }
+
+    public function updateStatus(Request $request, Reservation $reservation)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:Approved,Denied'],
+        ]);
+
+        $reservation->update(['reservation_status' => $validated['status']]);
+
+        AdminActivityLogger::record(
+            "{$validated['status']} reservation #{$reservation->reservation_id}",
+        );
+
+        return redirect()
+            ->route('admin.reservations.index', ['status' => 'Pending'])
+            ->with('status', 'Reservation status updated successfully.');
+    }
+
+    public function destroy(Reservation $reservation)
+    {
+        $reservationId = $reservation->reservation_id;
+        $reservation->delete();
+
+        AdminActivityLogger::record("Deleted reservation #{$reservationId}");
+
+        return redirect()
+            ->route('admin.reservations.index', ['status' => 'Pending'])
+            ->with('status', 'Reservation deleted successfully.');
+    }
+}

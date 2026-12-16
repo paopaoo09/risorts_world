@@ -1,51 +1,18 @@
 <?php
 
-// use App\Http\Controllers\Auth\GoogleController;
-// use Illuminate\Http\Request;
-// use Illuminate\Support\Facades\Route;
-
-// // Sign in with Google
-// Route::middleware('guest')->group(function () {
-//     Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('auth.google');
-//     Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
-// });
-
-// Route::get('/', function () {
-//     return view('welcome');
-// });
-// Route::get('/footer', function () {
-//     return view('footer-preview');
-// });
-
-// Route::middleware([
-//     'auth:sanctum',
-//     config('jetstream.auth_session'),
-//     'verified',
-    
-// ])->group(function () {
-//     Route::get('/dashboard', function (Request $request) {
-//         return redirect()->route($request->user()->dashboardRoute());
-//     })->name('dashboard');
-
-//     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-//         Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
-//     });
-
-//     Route::middleware('role:admin,employee')->prefix('employee')->name('employee.')->group(function () {
-//         Route::view('/dashboard', 'employee.dashboard')->name('dashboard');
-//     });
-
-//     Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
-//         Route::view('/dashboard', 'customer.dashboard')->name('dashboard');
-//     });
-// });
-
-
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\AccommodationController;
+use App\Http\Controllers\Admin\AmenityController;
+use App\Http\Controllers\Admin\PackageController;
+use App\Http\Controllers\Admin\ReservationController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Auth\GoogleController;
-use App\Http\Controllers\Employee\DashboardController;
-use App\Http\Controllers\Employee\AccommodationController;
+use App\Http\Controllers\Employee\EmpDashboardController;
+use App\Http\Controllers\Employee\EmpAccommodationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Customer\ReservationController as CustomerReservationController;
 
 // Sign in with Google
 Route::middleware('guest')->group(function () {
@@ -69,6 +36,8 @@ Route::get('/employee/dashboard', [DashboardController::class, 'index'])
 Route::get('/employee/accommodations', [AccommodationController::class, 'index'])
     ->name('employee.accommodations.index');
 
+Route::view('/general-policy', 'pages.policy')->name('general-policy');
+Route::view('/privacy-policy', 'pages.privacypolicy')->name('privacy-policy');
 Route::middleware([
     'auth:sanctum',
     config('jetstream.auth_session'),
@@ -78,8 +47,61 @@ Route::middleware([
         return redirect()->route($request->user()->dashboardRoute());
     })->name('dashboard');
 
+
+    // Reservation page
+    Route::get('/reservation', [CustomerReservationController::class, 'create'])->name('reservation.create');
+    Route::post('/reservation', [CustomerReservationController::class, 'store'])->name('reservation.store');
+    Route::get('/reservation/confirmed', [CustomerReservationController::class, 'confirmed'])->name('reservation.confirmed');
+//unchanged baba
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->name('dashboard');
+        Route::get('/accommodations', [AccommodationController::class, 'index'])
+            ->name('accommodations.index');
+        Route::post('/accommodations', [AccommodationController::class, 'store'])
+            ->name('accommodations.store');
+        Route::delete('/accommodations/{accommodation}', [AccommodationController::class, 'destroy'])
+            ->name('accommodations.destroy');
+        Route::patch('/accommodations/{accommodation}', [AccommodationController::class, 'update'])
+            ->name('accommodations.update');
+        Route::get('/amenities', [AmenityController::class, 'index'])
+            ->name('amenities.index');
+        Route::post('/amenities', [AmenityController::class, 'store'])
+            ->name('amenities.store');
+        Route::delete('/amenities/{amenity}', [AmenityController::class, 'destroy'])
+            ->name('amenities.destroy');
+        Route::patch('/amenities/{amenity}', [AmenityController::class, 'update'])
+            ->name('amenities.update');
+        Route::get('/packages', [PackageController::class, 'index'])
+            ->name('packages.index');
+        Route::post('/packages', [PackageController::class, 'store'])
+            ->name('packages.store');
+        Route::delete('/packages/{package}', [PackageController::class, 'destroy'])
+            ->name('packages.destroy');
+        Route::patch('/packages/{package}', [PackageController::class, 'update'])
+            ->name('packages.update');
+        Route::get('/reservations', [ReservationController::class, 'index'])
+            ->name('reservations.index');
+        Route::patch('/reservations/{reservation}/status', [ReservationController::class, 'updateStatus'])
+            ->name('reservations.update-status');
+        Route::post('/reservations', [ReservationController::class, 'store'])
+            ->name('reservations.store');
+        Route::delete('/reservations/{reservation}', [ReservationController::class, 'destroy'])
+            ->name('reservations.destroy');
+        Route::patch('/reservations/{reservation}', [ReservationController::class, 'update'])
+            ->name('reservations.update');
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
+        Route::post('/users', [UserController::class, 'store'])
+            ->name('users.store');
+        Route::patch('/users/{user}/status', [UserController::class, 'updateStatus'])
+            ->name('users.update-status');
+        Route::patch('/users/{user}', [UserController::class, 'update'])
+            ->name('users.update');
+        Route::get('/logs', [LogController::class, 'index'])
+            ->name('logs.index');
+        Route::patch('/logs/{log}', [LogController::class, 'update'])
+            ->name('logs.update');
     });
 
     Route::middleware('role:admin,employee')->prefix('employee')->name('employee.')->group(function () {

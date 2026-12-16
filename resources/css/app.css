@@ -320,10 +320,15 @@ img {
 }
 
 
-/* ---------- Employee Dashboard ---------- */
-/* ==========================================
-   1. VARIABLES & BASE
-   ========================================== */
+/* ==========================================================================
+   EMPLOYEE PORTAL STYLESHEET
+   Order: Shared (All Pages) -> Dashboard -> Accommodations -> Amenities ->
+          Packages -> Reservations
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. SHARED ACROSS ALL EMPLOYEE PAGES (Variables, Base, Sidebar, Responsive)
+   -------------------------------------------------------------------------- */
 :root {
   --emp-bg-main: #faf8f2;
   --emp-bg-sidebar: #dfe9f2;
@@ -346,6 +351,11 @@ img {
   color: #111827;
 }
 
+.emp-page-title {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
 .emp-text-maroon {
   color: var(--emp-maroon);
 }
@@ -354,13 +364,11 @@ img {
   color: var(--emp-amber-text);
 }
 
-/* ==========================================
-   2. SIDEBAR
-   ========================================== */
+/* Sidebar */
 .emp-sidebar {
   width: 245px;
   flex-shrink: 0;
-  background-color: #dfe9f2;
+  background-color: var(--emp-bg-sidebar);
   transition: width 0.25s ease;
 }
 
@@ -378,7 +386,7 @@ img {
 }
 
 .emp-sidebar-menu {
-  background-color: #dfe9f2 !important;
+  background-color: var(--emp-bg-sidebar) !important;
   border: none !important;
   box-shadow: none !important;
 }
@@ -421,7 +429,7 @@ img {
   color: #ffffff;
 }
 
-/* Sidebar Collapsed State */
+/* Collapsed Sidebar */
 .emp-sidebar.collapsed {
   width: 78px;
 }
@@ -432,14 +440,54 @@ img {
   display: none !important;
 }
 
-/* ==========================================
-   3. TOP HEADER (TITLE, SEARCH, BELL, AVATAR)
-   ========================================== */
-.emp-page-title {
-  font-size: 2rem;
-  letter-spacing: -0.02em;
+/* Shared Table Card & Pagination */
+.emp-reservations-card {
+  background-color: var(--emp-table-bg);
+  border: 1px solid var(--emp-slate-border);
 }
 
+.emp-reservations-header {
+  background-color: var(--emp-slate);
+  border-bottom: 1px solid var(--emp-slate-border);
+}
+
+.emp-reservations-table {
+  --bs-table-bg: var(--emp-table-bg);
+  font-size: 0.82rem;
+}
+
+.emp-reservations-table thead th {
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.emp-reservations-table tbody td {
+  border-bottom: 1px solid #d9e2ec;
+}
+
+.emp-page-btn {
+  background-color: #d9d9d9;
+  border: 1px solid #bdbdbd;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  padding: 0.4rem 1rem;
+  color: #4b5563;
+}
+
+.emp-page-btn:hover:not(.disabled) {
+  background-color: #c9c9c9;
+  color: #111827;
+}
+
+@media (max-width: 767.98px) {
+  .emp-sidebar {
+    width: 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. DASHBOARD PAGE
+   -------------------------------------------------------------------------- */
+/* Top Header Controls */
 .emp-search-input {
   width: 240px;
   height: 42px;
@@ -465,9 +513,7 @@ img {
   font-size: 0.95rem;
 }
 
-/* ==========================================
-   4. KPI CARDS
-   ========================================== */
+/* KPI Cards */
 .emp-kpi-slate {
   background-color: var(--emp-slate);
   border: 1px solid var(--emp-slate-border);
@@ -491,19 +537,7 @@ img {
   font-size: 0.78rem;
 }
 
-/* ==========================================
-   5. RECENT RESERVATIONS TABLE & FILTERS
-   ========================================== */
-.emp-reservations-card {
-  background-color: var(--emp-table-bg);
-  border: 1px solid var(--emp-slate-border);
-}
-
-.emp-reservations-header {
-  background-color: var(--emp-slate);
-  border-bottom: 1px solid var(--emp-slate-border);
-}
-
+/* Filter Pills & Status Badges */
 .emp-filter-pill {
   font-size: 0.78rem;
   padding: 0.25rem 0.95rem;
@@ -520,19 +554,6 @@ img {
   background-color: var(--emp-navy);
   color: #ffffff;
   border-color: var(--emp-navy);
-}
-
-.emp-reservations-table {
-  --bs-table-bg: var(--emp-table-bg);
-  font-size: 0.82rem;
-}
-
-.emp-reservations-table thead th {
-  border-bottom: 1px solid #cbd5e1;
-}
-
-.emp-reservations-table tbody td {
-  border-bottom: 1px solid #d9e2ec;
 }
 
 .emp-status-badge {
@@ -559,9 +580,7 @@ img {
   font-size: 0.8rem;
 }
 
-/* ==========================================
-   6. RECENT LOGS CARD
-   ========================================== */
+/* Recent Logs Card */
 .emp-logs-card {
   background: linear-gradient(180deg, #faf9f5 0%, #fbf3cd 100%);
   border: 1px solid #9c988a;
@@ -581,22 +600,15 @@ img {
   font-size: 0.78rem;
 }
 
-/* ==========================================
-   7. RESPONSIVE ADJUSTMENTS
-   ========================================== */
 @media (max-width: 767.98px) {
-  .emp-sidebar {
-    width: 100%;
-  }
-
   .emp-search-input {
     width: 100%;
   }
 }
 
-/* ==========================================
-   8. ACCOMMODATIONS PAGE
-   ========================================== */
+/* --------------------------------------------------------------------------
+   3. ACCOMMODATIONS PAGE
+   -------------------------------------------------------------------------- */
 .emp-btn-add {
   background-color: var(--emp-slate);
   border: 1px solid var(--emp-slate-border);
@@ -623,7 +635,7 @@ img {
   font-size: 0.78rem;
 }
 
-/* Table Header & Filters */
+/* Header Controls & Table */
 .emp-acc-header {
   background-color: var(--emp-slate);
 }
@@ -650,7 +662,7 @@ img {
   border-bottom: 1px solid #e5e7eb;
 }
 
-/* Status Badges */
+/* Status Badges & Action Buttons */
 .emp-acc-badge-green {
   background-color: #dcfce7;
   color: #166534;
@@ -666,7 +678,6 @@ img {
   color: #92400e;
 }
 
-/* Action Icon Buttons */
 .emp-action-btn {
   background-color: #e5e7eb;
   border: 1px solid #9ca3af;
@@ -678,20 +689,166 @@ img {
   background-color: #d1d5db;
 }
 
-/* Pagination Buttons */
-.emp-page-btn {
-  background-color: #d9d9d9;
-  border: 1px solid #bdbdbd;
-  border-radius: 6px;
-  font-size: 0.82rem;
-  padding: 0.4rem 1rem;
-  color: #4b5563;
+/* --------------------------------------------------------------------------
+   4. AMENITIES PAGE
+   -------------------------------------------------------------------------- */
+.emp-amenity-desc {
+  max-width: 380px;
+  color: #374151;
 }
 
-.emp-page-btn:hover:not(.disabled) {
-  background-color: #c9c9c9;
+/* --------------------------------------------------------------------------
+   5. PACKAGES PAGE
+   -------------------------------------------------------------------------- */
+.emp-pkg-search {
+  max-width: 340px;
+  height: 38px;
+  font-size: 0.88rem;
+}
+
+.emp-pkg-table thead th {
+  background-color: var(--emp-slate) !important;
+  color: #111827;
+  font-weight: 700;
+  border-bottom: none;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
+.emp-pkg-table tbody td {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.emp-inclusion-pill {
+  background-color: #e4ecfa;
+  color: #1e3a8a;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.emp-btn-edit {
+  background-color: #2e6f2e;
+  border: 1px solid #2e6f2e;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 5px;
+}
+
+.emp-btn-edit:hover {
+  background-color: #245824;
+  border-color: #245824;
+  color: #ffffff;
+}
+
+.emp-btn-delete {
+  background-color: #ffffff;
+  border: 1px solid #dc3545;
+  color: #dc3545;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 5px;
+}
+
+.emp-btn-delete:hover {
+  background-color: #dc3545;
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   6. RESERVATIONS PAGE
+   -------------------------------------------------------------------------- */
+.emp-res-alert {
+  background-color: var(--emp-yellow);
+  border: 1px solid var(--emp-yellow-border);
+  color: #5c3c0e;
+  font-size: 0.85rem;
+}
+
+.emp-res-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background-color: #d6dde6;
+  color: #1f2937;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.emp-res-pill:hover {
+  background-color: #c5ced9;
   color: #111827;
 }
+
+.emp-res-pill.active {
+  background-color: var(--emp-navy);
+  color: #ffffff;
+}
+
+.emp-res-search {
+  width: 240px;
+  height: 36px;
+  font-size: 0.85rem;
+}
+
+.emp-res-table thead th {
+  background-color: var(--emp-slate) !important;
+  color: #111827;
+  font-weight: 700;
+  border-bottom: none;
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+}
+
+.emp-res-table tbody td {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
+.emp-btn-accept {
+  background-color: #2e6f2e;
+  border: 1px solid #2e6f2e;
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 5px;
+}
+
+.emp-btn-accept:hover {
+  background-color: #245824;
+  border-color: #245824;
+  color: #ffffff;
+}
+
+.emp-btn-deny {
+  background-color: #ffffff;
+  border: 1px solid #dc3545;
+  color: #dc3545;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 5px;
+}
+
+.emp-btn-deny:hover {
+  background-color: #dc3545;
+  color: #ffffff;
+}
+
+@media (max-width: 767.98px) {
+  .emp-res-search {
+    width: 100%;
+  }
+}
+
 .reservation-page {
     --res-cream: #fdf8e6;
     --res-steel: #7b97b4;

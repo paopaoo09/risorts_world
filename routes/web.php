@@ -10,6 +10,10 @@ use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Employee\EmpDashboardController;
 use App\Http\Controllers\Employee\EmpAccommodationController;
+use App\Http\Controllers\Employee\EmpAmenitiesController;
+use App\Http\Controllers\Employee\EmpPackagesController;
+use App\Http\Controllers\Employee\EmpReservationController;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Customer\ReservationController as CustomerReservationController;
@@ -28,24 +32,55 @@ Route::get('/footer', function () {
     return view('footer-preview');
 });
 
-// TEMPORARY: Open route to view Employee Dashboard without login
-// Delete this once login is working and uncomment the route inside the middleware below
-Route::get('/employee/dashboard', [EmpDashboardController::class, 'index'])
-    ->name('employee.dashboard');
+// =========================================================================
+// TEMPORARY OPEN EMPLOYEE ROUTES (No login required during development)
+// Move these inside the 'role:admin,employee' middleware group once login is ready
+// =========================================================================
+Route::prefix('employee')->name('employee.')->group(function () {
+    // Dashboard
+    Route::get('/dashboard', [EmpDashboardController::class, 'index'])
+        ->name('dashboard');
 
-Route::get('/employee/accommodations', [EmpAccommodationController::class, 'index'])
-    ->name('employee.accommodations.index');
+    // Accommodations
+    Route::get('/accommodations', [EmpAccommodationController::class, 'index'])
+        ->name('accommodations.index');
 
+    // Packages
+    Route::get('/packages', [EmpPackagesController::class, 'index'])
+        ->name('packages.index');
+    Route::post('/packages', [EmpPackagesController::class, 'store'])
+        ->name('packages.store');
+    Route::patch('/packages/{package}', [EmpPackagesController::class, 'update'])
+        ->name('packages.update');
+    Route::delete('/packages/{package}', [EmpPackagesController::class, 'destroy'])
+        ->name('packages.destroy');
+
+    // Reservations
+    Route::get('/reservations', [EmpReservationController::class, 'index'])
+        ->name('reservations.index');
+    Route::post('/reservations', [EmpReservationController::class, 'store'])
+        ->name('reservations.store');
+    Route::patch('/reservations/{reservation}', [EmpReservationController::class, 'update'])
+        ->name('reservations.update');
+    Route::patch('/reservations/{reservation}/status', [EmpReservationController::class, 'updateStatus'])
+        ->name('reservations.updateStatus');
+    Route::delete('/reservations/{reservation}', [EmpReservationController::class, 'destroy'])
+        ->name('reservations.destroy');
+
+    // Amenities
+    Route::get('/amenities', [EmpAmenitiesController::class, 'index'])
+        ->name('amenities.index');
+    Route::post('/amenities', [EmpAmenitiesController::class, 'store'])
+        ->name('amenities.store');
+    Route::patch('/amenities/{amenity}', [EmpAmenitiesController::class, 'update'])
+        ->name('amenities.update');
+    Route::delete('/amenities/{amenity}', [EmpAmenitiesController::class, 'destroy'])
+        ->name('amenities.destroy');
+});
+
+// Public Policy Pages
 Route::view('/general-policy', 'pages.policy')->name('general-policy');
 Route::view('/privacy-policy', 'pages.privacypolicy')->name('privacy-policy');
-Route::middleware([
-    'auth:sanctum',
-    config('jetstream.auth_session'),
-    'verified',
-])->group(function () {
-    Route::get('/dashboard', function (Request $request) {
-        return redirect()->route($request->user()->dashboardRoute());
-    })->name('dashboard');
 
 
     // Reservation page
@@ -112,4 +147,3 @@ Route::middleware([
     Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
         Route::view('/dashboard', 'customer.dashboard')->name('dashboard');
     });
-});

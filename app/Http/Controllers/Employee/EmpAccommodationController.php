@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Accommodation;
 use Illuminate\Http\Request;
 
-class AccommodationController extends Controller
+class EmpAccommodationController extends Controller
 {
     public function index(Request $request)
     {

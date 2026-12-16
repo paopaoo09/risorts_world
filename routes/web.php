@@ -30,10 +30,10 @@ Route::get('/footer', function () {
 
 // TEMPORARY: Open route to view Employee Dashboard without login
 // Delete this once login is working and uncomment the route inside the middleware below
-Route::get('/employee/dashboard', [DashboardController::class, 'index'])
+Route::get('/employee/dashboard', [EmpDashboardController::class, 'index'])
     ->name('employee.dashboard');
 
-Route::get('/employee/accommodations', [AccommodationController::class, 'index'])
+Route::get('/employee/accommodations', [EmpAccommodationController::class, 'index'])
     ->name('employee.accommodations.index');
 
 Route::view('/general-policy', 'pages.policy')->name('general-policy');

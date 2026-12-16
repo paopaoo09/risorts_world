@@ -8,7 +8,7 @@ use App\Models\Log;
 use App\Models\Reservation;
 use Illuminate\Http\Request;
 
-class DashboardController extends Controller
+class EmpDashboardController extends Controller
 {
     public function index(Request $request)
     {

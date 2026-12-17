@@ -113,6 +113,32 @@ class AdminReservationTest extends TestCase
         ]);
     }
 
+    public function test_admin_cannot_save_a_reservation_total_above_the_database_limit(): void
+    {
+        $accommodation = Accommodation::create([
+            'accommodation_name' => 'High-value Room',
+            'accommodation_type' => 'Room',
+            'description' => 'A room for total-boundary testing.',
+            'capacity' => 2,
+            'price_per_night' => 60000000,
+            'availability_status' => 'Available',
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('admin.reservations.store'), [
+                'customer_name' => 'Maria Santos',
+                'customer_email' => 'maria@example.com',
+                'accommodation_id' => $accommodation->accommodation_id,
+                'check_in_date' => '2027-01-15',
+                'check_out_date' => '2027-01-17',
+                'guest_count' => 2,
+                'reservation_status' => 'Pending',
+            ])
+            ->assertSessionHasErrors('check_out_date');
+
+        $this->assertDatabaseCount('reservations', 0);
+    }
+
     public function test_admin_can_delete_a_reservation(): void
     {
         $customer = User::factory()->create();

@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employee Packages — Amaryllis Cove Resorts</title>
 
-  <!-- Bootstrap Icons -->
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     rel="stylesheet"
   />
-  <!-- Custom Styles -->
    @vite(['resources/scss/app.scss', 'resources/css/app.css', 'resources/js/main.js'])
 </head>
 <body class="emp-body">
@@ -201,6 +199,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body package-modal-body">
+            <x-modal-validation-errors />
             <div class="mb-4">
               <label class="form-label package-form-label" for="newPackageName">Package name *</label>
               <input id="newPackageName" class="form-control package-form-control"
@@ -265,6 +264,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body package-modal-body">
+            <x-modal-validation-errors />
             <div class="mb-4">
               <label class="form-label package-form-label" for="editPackageName">Package name *</label>
               <input id="editPackageName" class="form-control package-form-control"
@@ -339,7 +339,7 @@
     </div>
   </div>
 
-  <!-- Bootstrap 5 JS Bundle -->
+
   <script>
       document.getElementById('editPackageModal').addEventListener('show.bs.modal', event => {
         const button = event.relatedTarget;
@@ -358,6 +358,7 @@
       });
       document.getElementById('deletePackageModal').addEventListener('show.bs.modal', event => {
         const button = event.relatedTarget;
+        if (!button) return;
         const form = document.getElementById('deletePackageForm');
         form.action = button.dataset.deleteUrl;
         document.getElementById('deletePackageName').textContent = button.dataset.packageName;
@@ -365,7 +366,7 @@
       });
       @if($errors->any() && old('form_mode') === 'edit')
         new bootstrap.Modal(document.getElementById('editPackageModal')).show();
-      @elseif($errors->any())
+      @elseif($errors->any() && old('form_mode') === 'add')
         new bootstrap.Modal(document.getElementById('addPackageModal')).show();
       @endif
   </script>

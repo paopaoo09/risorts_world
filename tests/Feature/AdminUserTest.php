@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AdminUserTest extends TestCase
@@ -26,6 +27,8 @@ class AdminUserTest extends TestCase
     public function test_admin_can_deactivate_a_user(): void
     {
         $user = User::factory()->create();
+        $rememberToken = $user->getRememberToken();
+        $user->createToken('test-token');
 
         $this->actingAs(User::factory()->admin()->create())
             ->patch(route('admin.users.update-status', $user), [
@@ -40,6 +43,32 @@ class AdminUserTest extends TestCase
         $this->assertDatabaseHas('logs', [
             'action' => "Deactivated user: {$user->full_name}",
         ]);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertNotSame($rememberToken, $user->fresh()->getRememberToken());
+    }
+
+    public function test_deactivating_a_user_revokes_database_sessions(): void
+    {
+        $user = User::factory()->create();
+        $sessionId = 'inactive-user-session';
+
+        DB::table('sessions')->insert([
+            'id' => $sessionId,
+            'user_id' => $user->user_id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'test',
+            'payload' => 'test',
+            'last_activity' => time(),
+        ]);
+        config(['session.driver' => 'database']);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->patch(route('admin.users.update-status', $user), [
+                'is_active' => false,
+            ])
+            ->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseMissing('sessions', ['id' => $sessionId]);
     }
 
     public function test_admin_can_add_a_user(): void

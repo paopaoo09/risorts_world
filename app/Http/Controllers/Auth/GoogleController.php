@@ -52,6 +52,12 @@ class GoogleController extends Controller
             ?? User::where('email', $googleUser->getEmail())->first();
 
         if ($user) {
+            if (! $user->is_active) {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'This account is inactive. Contact an administrator for help.',
+                ]);
+            }
+
             if (! $user->google_id) {
                 $user->forceFill(['google_id' => $googleUser->getId()])->save();
             }

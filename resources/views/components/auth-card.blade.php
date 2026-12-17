@@ -1,23 +1,10 @@
-{{--
-    One-column, photo-free layout for the account-security pages
-    (forgot / reset / confirm password, two-factor, verify email).
-
-    Usage:
-    <x-auth-card title="Forgot password?" subtitle="..." icon="key" step="1">
-        form here
-        <x-slot:footer> links under the card </x-slot:footer>
-    </x-auth-card>
-
-    icon: key | lock | shield | mail | reset
-    step: 1 or 2 shows a "Step x of 2" indicator for the password-reset flow.
---}}
+{{-- Shared card for password recovery and verification forms. --}}
 @props(['title', 'pageTitle' => null, 'subtitle' => null, 'icon' => 'lock', 'step' => null])
 
 <x-guest-layout>
     <x-slot:pageTitle>{{ $pageTitle ?? $title }}</x-slot:pageTitle>
 
     <div class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#f6f3f0] px-4 pt-10 pb-28">
-        {{-- Same soft glows as login / sign up --}}
         <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
             <div class="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[radial-gradient(circle,_#fbd5d5_0%,_transparent_65%)] opacity-60"></div>
             <div class="absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-[radial-gradient(circle,_#dbe5f3_0%,_transparent_65%)] opacity-70"></div>
@@ -38,7 +25,6 @@
                 </div>
             @endif
 
-            {{-- Icon badge --}}
             <div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#1d3b6e]/10 text-[#1d3b6e] ring-8 ring-[#1d3b6e]/5">
                 @switch($icon)
                     @case('key')

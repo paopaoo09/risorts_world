@@ -7,10 +7,11 @@ use App\Models\Accommodation;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Support\AdminActivityLogger;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use App\Support\ReservationTotal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class ReservationController extends Controller
@@ -89,8 +90,10 @@ class ReservationController extends Controller
         $checkIn = Carbon::parse($validated['check_in_date']);
         $checkOut = Carbon::parse($validated['check_out_date']);
         $nights = max(1, $checkIn->diffInDays($checkOut));
+        $totalPrice = (float) $accommodation->price_per_night * $nights;
+        ReservationTotal::assertFits($totalPrice, 'check_out_date');
 
-        $reservationId = DB::transaction(function () use ($validated, $accommodation, $nights) {
+        $reservationId = DB::transaction(function () use ($validated, $accommodation, $totalPrice) {
             $customer = User::where('email', $validated['customer_email'])->first();
 
             if (! $customer) {
@@ -120,7 +123,7 @@ class ReservationController extends Controller
                 'check_in_date' => $validated['check_in_date'],
                 'check_out_date' => $validated['check_out_date'],
                 'guest_count' => $validated['guest_count'],
-                'total_price' => $accommodation->price_per_night * $nights,
+                'total_price' => $totalPrice,
                 'reservation_status' => $validated['reservation_status'],
             ]);
         });
@@ -159,8 +162,10 @@ class ReservationController extends Controller
         $checkIn = Carbon::parse($validated['check_in_date']);
         $checkOut = Carbon::parse($validated['check_out_date']);
         $nights = max(1, $checkIn->diffInDays($checkOut));
+        $totalPrice = (float) $accommodation->price_per_night * $nights;
+        ReservationTotal::assertFits($totalPrice, 'check_out_date');
 
-        DB::transaction(function () use ($validated, $reservation, $accommodation, $nights) {
+        DB::transaction(function () use ($validated, $reservation, $accommodation, $totalPrice) {
             $customer = User::where('email', $validated['customer_email'])->first();
 
             if (! $customer) {
@@ -190,7 +195,7 @@ class ReservationController extends Controller
                 'check_in_date' => $validated['check_in_date'],
                 'check_out_date' => $validated['check_out_date'],
                 'guest_count' => $validated['guest_count'],
-                'total_price' => $accommodation->price_per_night * $nights,
+                'total_price' => $totalPrice,
                 'reservation_status' => $validated['reservation_status'],
             ]);
         });

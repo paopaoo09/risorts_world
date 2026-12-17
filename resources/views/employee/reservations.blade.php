@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employee Reservations — Amaryllis Cove Resorts</title>
 
-  <!-- Bootstrap Icons -->
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     rel="stylesheet"
   />
-  <!-- Custom Styles -->
    @vite(['resources/scss/app.scss', 'resources/css/app.css', 'resources/js/main.js'])
 </head>
 <body class="emp-body">
@@ -277,6 +275,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
               </div>
               <div class="modal-body">
+                <x-modal-validation-errors />
                 <div class="row g-3">
                   <div class="col-md-6">
                     <label class="form-label" for="reservationCustomerName">Customer Name *</label>
@@ -355,6 +354,7 @@
               </div>
 
               <div class="modal-body reservation-modal-body">
+                <x-modal-validation-errors />
                 <div class="row g-4 mb-4">
                   <div class="col-12 col-md-6">
                     <label class="form-label reservation-form-label" for="editReservationCustomerName">
@@ -476,7 +476,7 @@
     </main>
   </div>
 
-  <!-- Bootstrap 5 JS Bundle -->
+
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const editModal = document.getElementById('editReservationModal');
@@ -484,6 +484,7 @@
       const editUrl = document.getElementById('editReservationUrl');
       editModal.addEventListener('show.bs.modal', (event) => {
         const trigger = event.relatedTarget;
+        if (!trigger) return;
         editForm.action = trigger.dataset.updateUrl;
         editUrl.value = trigger.dataset.updateUrl;
         document.getElementById('editReservationCustomerName').value = trigger.dataset.customerName;
@@ -499,6 +500,7 @@
       const deleteForm = document.getElementById('deleteReservationForm');
       deleteModal.addEventListener('show.bs.modal', (event) => {
         const trigger = event.relatedTarget;
+        if (!trigger) return;
         deleteForm.action = trigger.dataset.deleteUrl;
         document.getElementById('deleteReservationId').textContent = trigger.dataset.reservationId;
         document.getElementById('deleteReservationCustomer').textContent = trigger.dataset.customerName;
@@ -508,7 +510,7 @@
 
       @if ($errors->any() && old('form_mode') === 'edit')
         bootstrap.Modal.getOrCreateInstance(editModal).show();
-      @elseif ($errors->any())
+      @elseif ($errors->any() && old('form_mode') === 'add')
         bootstrap.Modal.getOrCreateInstance(document.getElementById('addReservationModal')).show();
       @endif
     });

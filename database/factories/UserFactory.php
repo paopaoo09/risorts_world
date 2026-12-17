@@ -30,6 +30,7 @@ class UserFactory extends Factory
             'full_name' => fake()->name(),
             'username' => fake()->unique()->userName(),
             'role' => User::ROLE_CUSTOMER,
+            'is_active' => true,
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),

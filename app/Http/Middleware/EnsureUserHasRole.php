@@ -15,7 +15,9 @@ class EnsureUserHasRole
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        abort_unless($request->user()?->hasRole(...$roles), 403);
+        $user = $request->user();
+
+        abort_unless($user?->is_active && $user->hasRole(...$roles), 403);
 
         return $next($request);
     }

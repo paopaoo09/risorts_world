@@ -1,19 +1,12 @@
-{{--
-    Shared split-screen layout for every auth page.
-    Usage: <x-auth-shell title="Welcome back" subtitle="..."> form here </x-auth-shell>
-    `compact` gives the form a wider column for two-column forms (e.g. register).
-    `reverse` puts the photo on the left and the form on the right.
-    `pageTitle` sets the browser tab text (defaults to `title`).
-    An optional <x-slot:showcase> replaces the perks bar on the photo.
---}}
+{{-- Shared sign-in and registration layout. `compact` widens the form; `reverse` swaps the form and photo. --}}
 @props([
     'title',
     'pageTitle' => null,
     'subtitle' => null,
     'compact' => false,
     'reverse' => false,
-    'image' => 'images/login-hero.jpg',          // photo in public/, per page
-    'imagePosition' => 'object-[center_65%]',   // which part of the photo stays in view
+    'image' => 'images/login-hero.jpg',
+    'imagePosition' => 'object-[center_65%]',
     'imageAlt' => 'Poolside cabanas and palm trees at Amaryllis Cove at sunset',
 ])
 
@@ -27,9 +20,7 @@
     <div class="min-h-screen lg:h-screen">
         <div class="relative grid h-full min-h-screen lg:min-h-0 overflow-hidden bg-white lg:grid-cols-2">
 
-            {{-- ============ LEFT: form ============ --}}
             <div class="relative flex flex-col lg:overflow-y-auto {{ $reverse ? 'lg:order-2' : '' }}">
-                {{-- Same soft glows as the card pages (mirrored when reversed) --}}
                 <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden {{ $reverse ? '-scale-x-100' : '' }}">
                     <div class="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[radial-gradient(circle,_#fbd5d5_0%,_transparent_65%)] opacity-60"></div>
                     <div class="absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-[radial-gradient(circle,_#dbe5f3_0%,_transparent_65%)] opacity-70"></div>
@@ -40,7 +31,6 @@
                 <div class="relative flex flex-1 items-center justify-center px-6 pt-8 pb-24 sm:px-12 lg:pt-5 lg:pb-20">
                     <div class="auth-rise w-full {{ $compact ? 'max-w-[460px]' : 'max-w-[400px]' }}">
                         <a href="{{ url('/') }}" class="mx-auto block w-fit">
-                            {{-- One logo size on every auth page --}}
                             <img src="{{ asset('images/amalogo-trim.png') }}" alt="Amaryllis Cove Resorts"
                                  class="h-20 xl:h-24 [@media(max-height:820px)]:h-20 w-auto">
                         </a>
@@ -59,7 +49,6 @@
                 </div>
             </div>
 
-            {{-- ============ RIGHT: resort showcase ============ --}}
             <aside class="relative hidden lg:block overflow-hidden bg-[#1d3b6e]">
                 @if ($hero)
                     <img src="{{ $hero }}" alt="{{ $imageAlt }}"
@@ -67,7 +56,6 @@
                 @endif
                 <div class="absolute inset-0 bg-gradient-to-b from-[#0f2547]/55 via-transparent to-[#0f2547]/55"></div>
 
-                {{-- Top navigation --}}
                 <nav class="absolute inset-x-0 top-0 flex items-center justify-between gap-4 px-8 pt-7 text-white">
                     <div class="flex items-center gap-1 text-sm font-medium">
                         <a href="{{ url('/') }}" aria-label="Home" class="mr-2 grid h-10 w-10 place-items-center rounded-full bg-[#9b111e] shadow-lg transition hover:bg-[#7a0d17]">
@@ -88,7 +76,6 @@
                 @isset($showcase)
                     {{ $showcase }}
                 @else
-                {{-- Perks bar --}}
                 <div class="absolute inset-x-8 bottom-7 flex items-center justify-around rounded-2xl bg-white/10 px-4 py-3.5 text-sm text-white ring-1 ring-white/20 backdrop-blur-md">
                     <div class="flex items-center gap-2.5">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75V6m0 6h19.5m0 6.75V12m-19.5 3.75h19.5M6 9.75a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm4.5 2.25V9a1.5 1.5 0 0 1 1.5-1.5h6.75a3 3 0 0 1 3 3V12"/></svg>

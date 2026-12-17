@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employee Amenities — Amaryllis Cove Resorts</title>
 
-  <!-- Bootstrap Icons -->
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     rel="stylesheet"
   />
-  <!-- Custom Styles -->
 @vite(['resources/scss/app.scss', 'resources/css/app.css', 'resources/js/main.js'])
 </head>
 <body class="emp-body">
@@ -191,6 +189,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body amenity-modal-body">
+            <x-modal-validation-errors />
             <div class="mb-4">
               <label class="form-label amenity-form-label" for="newAmenityName">Name *</label>
               <input id="newAmenityName" class="form-control amenity-form-control"
@@ -236,6 +235,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body amenity-modal-body">
+            <x-modal-validation-errors />
             <div class="mb-4">
               <label class="form-label amenity-form-label"
                      for="editAmenityName">Name *</label>
@@ -292,7 +292,7 @@
     </div>
   </div>
 
-  <!-- Bootstrap 5 JS Bundle -->
+
   <script>
       document.getElementById('editAmenityModal').addEventListener('show.bs.modal', event => {
         const button = event.relatedTarget;
@@ -306,6 +306,7 @@
       });
       document.getElementById('deleteAmenityModal').addEventListener('show.bs.modal', event => {
         const button = event.relatedTarget;
+        if (!button) return;
         const form = document.getElementById('deleteAmenityForm');
         form.action = button.dataset.deleteUrl;
         document.getElementById('deleteAmenityName').textContent = button.dataset.amenityName;
@@ -313,7 +314,7 @@
       });
       @if($errors->any() && old('form_mode') === 'edit')
         new bootstrap.Modal(document.getElementById('editAmenityModal')).show();
-      @elseif($errors->any())
+      @elseif($errors->any() && old('form_mode') === 'add')
         new bootstrap.Modal(document.getElementById('addAmenityModal')).show();
       @endif
   </script>

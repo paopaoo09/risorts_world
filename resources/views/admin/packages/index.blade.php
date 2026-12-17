@@ -124,6 +124,7 @@
                     </div>
 
                     <div class="modal-body package-modal-body">
+                        <x-modal-validation-errors />
                         <div class="mb-4">
                             <label class="form-label package-form-label" for="packageName">
                                 Package name *
@@ -203,6 +204,7 @@
                     </div>
 
                     <div class="modal-body package-modal-body">
+                        <x-modal-validation-errors />
                         <div class="mb-4">
                             <label class="form-label package-form-label" for="editPackageName">
                                 Package name *
@@ -309,6 +311,7 @@
 
                 editModal?.addEventListener('show.bs.modal', (event) => {
                     const trigger = event.relatedTarget;
+                    if (!trigger) return;
                     editForm.action = trigger.dataset.updateUrl;
                     editUrl.value = trigger.dataset.updateUrl;
                     document.getElementById('editPackageName').value = trigger.dataset.name;
@@ -333,6 +336,7 @@
 
                 deleteModal?.addEventListener('show.bs.modal', (event) => {
                     const trigger = event.relatedTarget;
+                    if (!trigger) return;
                     deleteForm.action = trigger.dataset.deleteUrl;
                     deleteName.textContent = trigger.dataset.packageName;
                     deleteCode.textContent = trigger.dataset.packageCode;
@@ -340,7 +344,7 @@
 
                 @if ($errors->any() && old('form_mode') === 'edit')
                     window.bootstrap.Modal.getOrCreateInstance(editModal).show();
-                @elseif ($errors->any())
+                @elseif ($errors->any() && old('form_mode') === 'add')
                     window.bootstrap.Modal.getOrCreateInstance(
                         document.getElementById('addPackageModal')
                     ).show();

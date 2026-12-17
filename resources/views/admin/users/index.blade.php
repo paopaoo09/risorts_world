@@ -169,6 +169,7 @@
                     </div>
 
                     <div class="modal-body user-modal-body">
+                        <x-modal-validation-errors />
                         <div class="mb-4">
                             <label class="form-label user-form-label" for="userFullName">
                                 Full Name *
@@ -252,6 +253,7 @@
                     </div>
 
                     <div class="modal-body user-modal-body">
+                        <x-modal-validation-errors />
                         <div class="mb-4">
                             <label class="form-label user-form-label" for="editUserFullName">
                                 Full Name *
@@ -358,6 +360,7 @@
 
                 editModal?.addEventListener('show.bs.modal', (event) => {
                     const trigger = event.relatedTarget;
+                    if (!trigger) return;
                     editForm.action = trigger.dataset.updateUrl;
                     editUrl.value = trigger.dataset.updateUrl;
                     document.getElementById('editUserFullName').value =
@@ -370,13 +373,14 @@
 
                 deactivateModal?.addEventListener('show.bs.modal', (event) => {
                     const trigger = event.relatedTarget;
+                    if (!trigger) return;
                     deactivateForm.action = trigger.dataset.statusUrl;
                     deactivateName.textContent = trigger.dataset.userName;
                 });
 
                 @if ($errors->any() && old('form_mode') === 'edit')
                     window.bootstrap.Modal.getOrCreateInstance(editModal).show();
-                @elseif ($errors->any())
+                @elseif ($errors->any() && old('form_mode') === 'add')
                     window.bootstrap.Modal.getOrCreateInstance(
                         document.getElementById('addUserModal')
                     ).show();

@@ -115,6 +115,34 @@ class CustomerReservationFlowTest extends TestCase
         $this->assertDatabaseCount('reservations', 1);
     }
 
+    public function test_customer_cannot_continue_with_a_total_above_the_database_limit(): void
+    {
+        $customer = User::factory()->create();
+        $room = Accommodation::create([
+            'accommodation_name' => 'High-value Room',
+            'accommodation_type' => 'Room',
+            'description' => 'A room for total-boundary testing.',
+            'capacity' => 2,
+            'price_per_night' => 60000000,
+            'availability_status' => 'Available',
+        ]);
+        $checkIn = Carbon::today()->addDays(30);
+        $checkOut = $checkIn->copy()->addDays(2);
+
+        $this->actingAs($customer)
+            ->post(route('reservation.store'), [
+                'accommodation_id' => $room->accommodation_id,
+                'guests' => 2,
+                'check_in' => $checkIn->toDateString(),
+                'check_out' => $checkOut->toDateString(),
+                'package' => 'none',
+            ])
+            ->assertSessionHasErrors('check_out');
+
+        $this->assertDatabaseCount('reservations', 0);
+        $this->assertFalse(session()->has('reservation_draft'));
+    }
+
     public function test_customer_reservation_page_is_scoped_and_can_filter_by_status(): void
     {
         $customer = User::factory()->create();

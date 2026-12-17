@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employee Accommodations</title>
 
-  <!-- Bootstrap Icons -->
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     rel="stylesheet"
   />
-  <!-- Custom Styles -->
 @vite(['resources/scss/app.scss', 'resources/css/app.css', 'resources/js/main.js'])
 </head>
 <body class="emp-body">
@@ -51,7 +49,6 @@
         <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
       @endif
 
-      <!-- SUMMARY STAT CARDS (Matched to Dashboard Palette) -->
       <section class="row g-3 mb-4">
         <div class="col-12 col-md-4">
           <div class="emp-kpi-green rounded-3 px-3 py-3 d-flex align-items-center gap-3">
@@ -241,6 +238,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body accommodation-modal-body">
+            <x-modal-validation-errors />
             <div class="mb-4">
               <label class="form-label accommodation-form-label" for="newAccommodationName">Name *</label>
               <input id="newAccommodationName" class="form-control accommodation-form-control"
@@ -320,6 +318,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body accommodation-modal-body">
+            <x-modal-validation-errors />
             <div class="mb-4">
               <label class="form-label accommodation-form-label"
                      for="editAccommodationName">Name *</label>
@@ -420,7 +419,7 @@
     </div>
   </div>
 
-  <!-- Bootstrap 5 JS Bundle -->
+
   <script>
     document.getElementById('editAccommodationModal').addEventListener('show.bs.modal', event => {
       const button = event.relatedTarget;
@@ -437,6 +436,7 @@
     });
     document.getElementById('deleteAccommodationModal').addEventListener('show.bs.modal', event => {
       const button = event.relatedTarget;
+      if (!button) return;
       const form = document.getElementById('deleteAccommodationForm');
       form.action = button.dataset.deleteUrl;
       document.getElementById('deleteAccommodationName').textContent =
@@ -451,7 +451,7 @@
     });
     @if($errors->any() && old('form_mode') === 'edit')
       new bootstrap.Modal(document.getElementById('editAccommodationModal')).show();
-    @elseif($errors->any())
+    @elseif($errors->any() && old('form_mode') === 'add')
       new bootstrap.Modal(document.getElementById('addAccommodationModal')).show();
     @endif
   </script>

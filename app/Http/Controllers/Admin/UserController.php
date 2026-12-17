@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\AdminActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
@@ -119,10 +121,27 @@ class UserController extends Controller
             'is_active' => ['required', 'boolean'],
         ]);
 
-        $user->update(['is_active' => $validated['is_active']]);
+        $isActive = (bool) $validated['is_active'];
+
+        DB::transaction(function () use ($user, $isActive) {
+            $user->update(['is_active' => $isActive]);
+
+            if (! $isActive) {
+                $user->tokens()->delete();
+                $user->setRememberToken(Str::random(60));
+                $user->save();
+
+                if (config('session.driver') === 'database') {
+                    DB::connection(config('session.connection'))
+                        ->table(config('session.table'))
+                        ->where('user_id', $user->user_id)
+                        ->delete();
+                }
+            }
+        });
 
         AdminActivityLogger::record(
-            ($validated['is_active'] ? 'Reactivated' : 'Deactivated')
+            ($isActive ? 'Reactivated' : 'Deactivated')
             . " user: {$user->full_name}",
         );
 

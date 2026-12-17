@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Accommodation;
 use App\Models\Reservation;
+use App\Support\ReservationTotal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -229,6 +230,8 @@ class ReservationController extends Controller
             ];
             $total += $package['price'];
         }
+
+        ReservationTotal::assertFits($total, 'check_out');
 
         $draft = [
             'user_id' => $request->user()->user_id,

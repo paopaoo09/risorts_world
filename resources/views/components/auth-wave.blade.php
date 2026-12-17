@@ -1,9 +1,4 @@
-{{--
-    Shared bottom wave for every auth page: three layered ribbons
-    (soft navy, soft red, solid red) with the copyright line on top.
-    Fixed height (80px), so it looks the same on phones and wide monitors.
-    Place inside a `relative` container.
---}}
+{{-- Decorative footer shared by the authentication pages. --}}
 <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20">
     <svg class="absolute inset-0 h-full w-full" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 14 C 240 2, 480 2, 720 10 S 1200 26, 1440 6 V48 H0 Z" fill="#1d3b6e" opacity=".12"/>

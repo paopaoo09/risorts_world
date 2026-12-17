@@ -12,10 +12,16 @@
                 <h5 class="acr-footer-title">The Hotel</h5>
                 <ul class="list-unstyled acr-footer-list mb-0">
                     <li><a href="{{ url('/') }}">Home</a></li>
-                    <li><a href="{{ url('/rooms') }}">Rooms</a></li>
-                    <li><a href="{{ url('/amenities') }}">Amenities</a></li>
-                    <li><a href="{{ url('/reservations') }}">Reservations</a></li>
-                    <li><a href="{{ url('/contact') }}">Contact</a></li>
+                    <li><a href="{{ route('rooms.index') }}">Rooms</a></li>
+                    <li><a href="{{ route('amenities.index') }}">Amenities</a></li>
+                    <li>
+                        <a href="{{ auth()->check() && auth()->user()->isCustomer()
+                            ? route('customer.reservations.index')
+                            : route('rooms.index') }}">
+                            Reservations
+                        </a>
+                    </li>
+                    <li><a href="mailto:reservation.amaryllis@gmail.com">Contact</a></li>
                 </ul>
             </div>
             <div class="col-6 col-md-3">
@@ -33,8 +39,9 @@
             <div class="col-12 col-md-3">
                 <h5 class="acr-footer-title">Guest Information</h5>
                 <ul class="list-unstyled acr-footer-list mb-0">
-                    <li><a href="{{ url('/generalpolicy') }}">General policy</a></li>
-                    <li><a href="{{ url('/privacypolicy') }}">Privacy &amp; Policy</a></li>                </ul>
+                    <li><a href="{{ route('general-policy') }}">General policy</a></li>
+                    <li><a href="{{ route('privacy-policy') }}">Privacy &amp; Policy</a></li>
+                </ul>
             </div>
         </div>
 

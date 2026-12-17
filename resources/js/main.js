@@ -4,6 +4,47 @@ import * as bootstrap from 'bootstrap';
 window.bootstrap = bootstrap;
 
 document.addEventListener('DOMContentLoaded', () => {
+    const track = document.querySelector('[data-gallery-track]');
+    const previous = document.querySelector('[data-gallery-prev]');
+    const next = document.querySelector('[data-gallery-next]');
+
+    if (track && previous && next) {
+        const scrollGallery = (direction) => {
+            track.scrollBy({
+                left: direction * track.clientWidth * 0.72,
+                behavior: 'smooth',
+            });
+        };
+
+        previous.addEventListener('click', () => scrollGallery(-1));
+        next.addEventListener('click', () => scrollGallery(1));
+    }
+
+    const searchForm = document.querySelector('.landing-search');
+    const checkIn = searchForm?.querySelector('[name="check_in"]');
+    const checkOut = searchForm?.querySelector('[name="check_out"]');
+
+    if (checkIn && checkOut) {
+        const syncCheckOutMinimum = () => {
+            if (!checkIn.value) {
+                return;
+            }
+
+            const [year, month, day] = checkIn.value.split('-').map(Number);
+            const nextDay = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+            checkOut.min = nextDay;
+
+            if (checkOut.value && checkOut.value < nextDay) {
+                checkOut.value = '';
+            }
+        };
+
+        checkIn.addEventListener('change', syncCheckOutMinimum);
+        syncCheckOutMinimum();
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
     const topbarMenuToggle = document.getElementById('adminMenuToggle');
     const sidebarMenuToggle = document.getElementById('adminSidebarMenuToggle');
     const sidebar = document.getElementById('adminSidebar');

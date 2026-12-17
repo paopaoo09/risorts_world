@@ -17,25 +17,27 @@
             </li>
 
             <li>
-                <a href="{{ url('/rooms') }}"
+                <a href="{{ route('rooms.index') }}"
                    class="{{ request()->is('rooms*') ? 'active' : '' }}">
                     Rooms
                 </a>
             </li>
 
             <li>
-                <a href="{{ url('/amenities') }}"
+                <a href="{{ route('amenities.index') }}"
                    class="{{ request()->is('amenities*') ? 'active' : '' }}">
                     Amenities
                 </a>
             </li>
 
-            <li>
-                <a href="{{ url('/reservation') }}"
-                   class="{{ request()->is('reservation*') ? 'active' : '' }}">
-                    Reservation
-                </a>
-            </li>
+            @if (! auth()->check() || auth()->user()->isCustomer())
+                <li>
+                    <a href="{{ route('customer.reservations.index') }}"
+                       class="{{ request()->routeIs('customer.reservations.*') ? 'active' : '' }}">
+                        Reservations
+                    </a>
+                </li>
+            @endif
         </ul>
 
         <!-- Center Logo -->
@@ -55,7 +57,7 @@
                 </a>
             @endauth
 
-            <a href="{{ auth()->check() ? url('/profile') : url('/login') }}"
+            <a href="{{ auth()->check() ? route('profile.show') : url('/login') }}"
                class="nav-avatar"
                aria-label="Account">
 

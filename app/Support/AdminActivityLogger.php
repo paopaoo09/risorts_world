@@ -12,7 +12,7 @@ class AdminActivityLogger
         $userId = auth()->id();
 
         if (! $userId) {
-            throw new LogicException('An authenticated admin is required to record an activity log.');
+            throw new LogicException('An authenticated user is required to record an activity log.');
         }
 
         Log::create([

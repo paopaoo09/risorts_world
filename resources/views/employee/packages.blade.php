@@ -103,11 +103,18 @@
           <p class="mb-0 text-secondary small">Bundled stays and amenities offered to guests.</p>
         </div>
 
-        <a href="{{ Route::has('employee.packages.create') ? route('employee.packages.create') : '#' }}"
-           class="btn emp-btn-add rounded-3 px-4 py-2 fw-semibold text-white text-decoration-none">
+        <button type="button" class="btn emp-btn-add rounded-3 px-4 py-2 fw-semibold text-white"
+                data-bs-toggle="modal" data-bs-target="#addPackageModal">
           + Add Package
-        </a>
+        </button>
       </header>
+
+      @if(session('status'))
+        <div class="alert alert-success" role="status">{{ session('status') }}</div>
+      @endif
+      @if($errors->any())
+        <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
+      @endif
 
       <!-- PACKAGES TABLE CARD -->
       <section class="emp-reservations-card rounded-4 overflow-hidden">
@@ -169,11 +176,14 @@
                   </td>
                   <td class="text-nowrap px-4">
                     <div class="d-inline-flex align-items-center gap-2">
-                      <a href="{{ Route::has('employee.packages.edit') ? route('employee.packages.edit', $pkgId) : '#' }}"
-                         class="btn emp-btn-edit d-inline-flex align-items-center gap-1 text-decoration-none">
+                      <button type="button" class="btn emp-btn-edit d-inline-flex align-items-center gap-1"
+                         data-bs-toggle="modal" data-bs-target="#editPackageModal"
+                         data-update-url="{{ route('employee.packages.update', $package) }}"
+                         data-name="{{ $pkgName }}" data-price="{{ $pkgPrice }}"
+                         data-inclusions="{{ $package->inclusion_details }}">
                         <i class="bi bi-pencil-square"></i>
                         <span>Edit</span>
-                      </a>
+                      </button>
 
                       @if(Route::has('employee.packages.destroy'))
                         <form method="POST"
@@ -243,12 +253,64 @@
     </main>
   </div>
 
+  <div class="modal fade" id="addPackageModal" tabindex="-1" aria-labelledby="addPackageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <form method="POST" action="{{ route('employee.packages.store') }}">@csrf
+        <div class="modal-header"><h2 class="modal-title fs-5" id="addPackageModalLabel">Add Package</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body">
+          <label class="form-label" for="newPackageName">Package name</label><input id="newPackageName" class="form-control mb-3" name="package_name" value="{{ old('package_name') }}" required>
+          <label class="form-label" for="newPackagePrice">Price (₱)</label><input id="newPackagePrice" class="form-control mb-3" type="number" min="0" step="0.01" name="price" value="{{ old('price') }}" required>
+          <label class="form-label" for="newPackageAccommodation">Accommodation included</label>
+          <select id="newPackageAccommodation" class="form-select mb-3" name="accommodation_id" required><option value="">Select accommodation</option>@foreach($accommodations as $accommodation)<option value="{{ $accommodation->accommodation_id }}" @selected((int) old('accommodation_id') === $accommodation->accommodation_id)>{{ $accommodation->accommodation_name }}</option>@endforeach</select>
+          <fieldset><legend class="form-label">Amenities included</legend><div class="d-flex flex-wrap gap-3">@foreach($amenities as $amenity)<label class="form-check-label"><input class="form-check-input" type="checkbox" name="amenity_ids[]" value="{{ $amenity->amenity_id }}" @checked(in_array($amenity->amenity_id, old('amenity_ids', [])))> {{ $amenity->amenity_name }}</label>@endforeach</div></fieldset>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn emp-btn-add text-white">Save Package</button></div>
+      </form>
+    </div></div>
+  </div>
+  <div class="modal fade" id="editPackageModal" tabindex="-1" aria-labelledby="editPackageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <form id="editPackageForm" method="POST" action="{{ old('edit_url', '#') }}">@csrf @method('PATCH')
+        <input type="hidden" name="form_mode" value="edit"><input id="editPackageUrl" type="hidden" name="edit_url" value="{{ old('edit_url') }}">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="editPackageModalLabel">Edit Package</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body">
+          <label class="form-label" for="editPackageName">Package name</label><input id="editPackageName" class="form-control mb-3" name="package_name" value="{{ old('package_name') }}" required>
+          <label class="form-label" for="editPackagePrice">Price (₱)</label><input id="editPackagePrice" class="form-control mb-3" type="number" min="0" step="0.01" name="price" value="{{ old('price') }}" required>
+          <label class="form-label" for="editPackageAccommodation">Accommodation included</label>
+          <select id="editPackageAccommodation" class="form-select mb-3" name="accommodation_id" required><option value="">Select accommodation</option>@foreach($accommodations as $accommodation)<option value="{{ $accommodation->accommodation_id }}">{{ $accommodation->accommodation_name }}</option>@endforeach</select>
+          <fieldset><legend class="form-label">Amenities included</legend><div class="d-flex flex-wrap gap-3">@foreach($amenities as $amenity)<label class="form-check-label"><input class="form-check-input" type="checkbox" name="amenity_ids[]" value="{{ $amenity->amenity_id }}"> {{ $amenity->amenity_name }}</label>@endforeach</div></fieldset>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn emp-btn-add text-white">Save Changes</button></div>
+      </form>
+    </div></div>
+  </div>
+
   <!-- Bootstrap 5 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     document.getElementById('sidebarToggle').addEventListener('click', () => {
       document.getElementById('sidebar').classList.toggle('collapsed');
     });
+      document.getElementById('editPackageModal').addEventListener('show.bs.modal', event => {
+        const button = event.relatedTarget;
+        if (!button) return;
+        const form = document.getElementById('editPackageForm');
+        form.action = button.dataset.updateUrl;
+        document.getElementById('editPackageUrl').value = button.dataset.updateUrl;
+        form.elements.package_name.value = button.dataset.name;
+        form.elements.price.value = button.dataset.price;
+        const inclusions = button.dataset.inclusions.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+        const accommodation = Array.from(form.elements.accommodation_id.options).find(option => inclusions.includes(option.text.trim()));
+        form.elements.accommodation_id.value = accommodation ? accommodation.value : '';
+        form.querySelectorAll('input[name="amenity_ids[]"]').forEach(input => {
+          input.checked = inclusions.includes(input.parentElement.textContent.trim());
+        });
+      });
+      @if($errors->any() && old('form_mode') === 'edit')
+        new bootstrap.Modal(document.getElementById('editPackageModal')).show();
+      @elseif($errors->any())
+        new bootstrap.Modal(document.getElementById('addPackageModal')).show();
+      @endif
   </script>
 </body>
 </html>

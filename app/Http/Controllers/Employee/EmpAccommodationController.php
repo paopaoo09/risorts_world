@@ -69,7 +69,7 @@ class EmpAccommodationController extends Controller
             'accommodation_type' => ['required', 'in:Room,Villa,Cottage'],
             'capacity' => ['required', 'integer', 'min:1', 'max:100'],
             'price_per_night' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
-            'availability_status' => ['required', 'string', 'max:50'],
+            'availability_status' => ['required', 'in:Available,Pending,Unavailable'],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -89,7 +89,7 @@ class EmpAccommodationController extends Controller
             'accommodation_type' => ['required', 'in:Room,Villa,Cottage'],
             'capacity' => ['required', 'integer', 'min:1', 'max:100'],
             'price_per_night' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
-            'availability_status' => ['required', 'string', 'max:50'],
+            'availability_status' => ['required', 'in:Available,Pending,Unavailable'],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
 

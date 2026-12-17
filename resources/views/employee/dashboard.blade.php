@@ -5,103 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employee Dashboard</title>
 
-  <!-- Bootstrap 5 CSS -->
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-  />
   <!-- Bootstrap Icons -->
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     rel="stylesheet"
   />
   <!-- Custom Styles -->
-  @vite(['resources/css/app.css']) 
+  @vite(['resources/scss/app.scss', 'resources/css/app.css', 'resources/js/main.js'])
 </head>
 <body class="emp-body">
-  <div class="d-flex flex-column flex-md-row min-vh-100">
+  <div class="admin-shell employee-shell d-flex flex-column flex-lg-row min-vh-100">
 
     <!-- ==========================================
      SIDEBAR
      ========================================== -->
-<aside id="sidebar" class="emp-sidebar d-flex flex-column px-3 py-4">
-  <!-- Logo & Toggle -->
-<div class="d-flex align-items-center justify-content-between mb-5 px-1">
-  <a href="{{ route('employee.dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none emp-logo-group">
-    <img src="{{ asset('images/favicon-180.png') }}" alt="Amaryllis Flower Logo" class="emp-sidebar-icon" />
-    <img src="{{ asset('images/amalogo.png') }}" alt="Amaryllis Cove Resorts" class="emp-sidebar-logo" />
-  </a>
-  <button
-    id="sidebarToggle"
-    class="btn btn-sm border-0 p-1 text-dark"
-    type="button"
-    aria-label="Toggle menu"
-  >
-    <i class="bi bi-list fs-4"></i>
-  </button>
-</div>
-
-  <!-- Navigation Links -->
-<div class="d-flex flex-column gap-2 emp-sidebar-menu">
-  <a class="emp-nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2 text-decoration-none {{ request()->routeIs('employee.dashboard') ? 'active' : '' }}"
-     href="{{ route('employee.dashboard') }}">
-    <i class="bi bi-house fs-6"></i>
-    <span>Home</span>
-  </a>
-
-  <a class="emp-nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2 text-decoration-none {{ request()->routeIs('employee.accommodations.*') ? 'active' : '' }}"
-     href="{{ Route::has('employee.accommodations.index') ? route('employee.accommodations.index') : '#' }}">
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="flex-shrink-0">
-      <path d="M2 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v3.17c.58.28 1 .88 1 1.58V12a.5.5 0 0 1-1 0v-1H2v1a.5.5 0 0 1-1 0V8.75c0-.7.42-1.3 1-1.58V4zm1 0v3h4V5.5A1.5 1.5 0 0 0 5.5 4H3zm5 1.5V7h5V4h-2.5A1.5 1.5 0 0 0 8 5.5zM2 8.75V10h12V8.75a.75.75 0 0 0-.75-.75H2.75a.75.75 0 0 0-.75.75z"/>
-    </svg>
-    <span>Accommodations</span>
-  </a>
-
-  <a class="emp-nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2 text-decoration-none {{ request()->routeIs('employee.amenities.*') ? 'active' : '' }}"
-     href="{{ Route::has('employee.amenities.index') ? route('employee.amenities.index') : '#' }}">
-    <i class="bi bi-star fs-6"></i>
-    <span>Amenities</span>
-  </a>
-
-  <a class="emp-nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2 text-decoration-none {{ request()->routeIs('employee.packages.*') ? 'active' : '' }}"
-     href="{{ Route::has('employee.packages.index') ? route('employee.packages.index') : '#' }}">
-    <i class="bi bi-briefcase fs-6"></i>
-    <span>Packages</span>
-  </a>
-
-  <a class="emp-nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2 text-decoration-none {{ request()->routeIs('employee.reservations.*') ? 'active' : '' }}"
-     href="{{ Route::has('employee.reservations.index') ? route('employee.reservations.index') : '#' }}">
-    <i class="bi bi-calendar fs-6"></i>
-    <span>Reservations</span>
-  </a>
-</div>
-
-  <!-- Sign Out Button -->
-  <div class="mt-auto pt-4">
-    @if(Route::has('logout'))
-      <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit" class="btn emp-btn-signout w-100 d-flex align-items-center justify-content-center gap-2 rounded-3 py-2 fw-semibold">
-          <i class="bi bi-box-arrow-right"></i>
-          <span>Sign Out</span>
-        </button>
-      </form>
-    @else
-      <a href="#" class="btn emp-btn-signout w-100 d-flex align-items-center justify-content-center gap-2 rounded-3 py-2 fw-semibold">
-        <i class="bi bi-box-arrow-right"></i>
-        <span>Sign Out</span>
-      </a>
-    @endif
-  </div>
-</aside>
+    <x-employee.sidebar />
 
     <!-- ==========================================
          MAIN CONTENT
          ========================================== -->
-    <main class="flex-grow-1 p-4 p-lg-5">
+    <main class="admin-main flex-grow-1 p-4 p-lg-5">
 
       <!-- TOP HEADER -->
       <header class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+        <button type="button" class="btn admin-menu-toggle employee-menu-toggle"
+          id="employeeMenuToggle" aria-controls="employeeSidebar" aria-expanded="true"
+          aria-label="Toggle employee navigation">
+          <span class="admin-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
         <div>
           <h1 class="fw-bold mb-1 emp-page-title">Dashboard</h1>
           <p class="mb-0 fs-6 text-dark">
@@ -305,11 +236,5 @@
   </div>
 
   <!-- Bootstrap 5 JS Bundle -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    document.getElementById('sidebarToggle').addEventListener('click', () => {
-      document.getElementById('sidebar').classList.toggle('collapsed');
-    });
-  </script>
 </body>
 </html>

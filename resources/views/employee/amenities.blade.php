@@ -5,99 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employee Amenities — Amaryllis Cove Resorts</title>
 
-  <!-- Bootstrap 5 CSS -->
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-  />
   <!-- Bootstrap Icons -->
   <link
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     rel="stylesheet"
   />
   <!-- Custom Styles -->
-@vite(['resources/css/app.css'])
+@vite(['resources/scss/app.scss', 'resources/css/app.css', 'resources/js/main.js'])
 </head>
 <body class="emp-body">
-  <div class="d-flex flex-column flex-md-row min-vh-100">
+  <div class="admin-shell employee-shell d-flex flex-column flex-lg-row min-vh-100">
 
     <!-- ==========================================
          SIDEBAR
          ========================================== -->
-    <aside id="sidebar" class="emp-sidebar d-flex flex-column px-3 py-4">
-      <div class="d-flex align-items-center justify-content-between mb-5 px-1">
-        <a href="{{ Route::has('employee.dashboard') ? route('employee.dashboard') : '#' }}"
-           class="d-flex align-items-center gap-2 text-decoration-none emp-logo-group">
-          <img src="{{ asset('images/favicon-180.png') }}" alt="Amaryllis Flower Logo" class="emp-sidebar-icon" />
-          <img src="{{ asset('images/amalogo.png') }}" alt="Amaryllis Cove Resorts" class="emp-sidebar-logo" />
-        </a>
-        <button
-          id="sidebarToggle"
-          class="btn btn-sm border-0 p-1 text-dark"
-          type="button"
-          aria-label="Toggle menu"
-        >
-          <i class="bi bi-list fs-4"></i>
-        </button>
-      </div>
-
-      <div class="d-flex flex-column gap-2 emp-sidebar-menu">
-        <a class="emp-nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2 text-decoration-none {{ request()->routeIs('employee.dashboard') ? 'active' : '' }}"
-           href="{{ Route::has('employee.dashboard') ? route('employee.dashboard') : '#' }}">
-          <i class="bi bi-house fs-6"></i>
-          <span>Home</span>
-        </a>
-
-        <a class="emp-nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2 text-decoration-none {{ request()->routeIs('employee.accommodations.*') ? 'active' : '' }}"
-           href="{{ Route::has('employee.accommodations.index') ? route('employee.accommodations.index') : '#' }}">
-          <i class="bi bi-door-open fs-6"></i>
-          <span>Accommodations</span>
-        </a>
-
-        <a class="emp-nav-link active d-flex align-items-center gap-3 rounded-3 px-3 py-2 text-decoration-none"
-           href="{{ Route::has('employee.amenities.index') ? route('employee.amenities.index') : '#' }}">
-          <i class="bi bi-star fs-6"></i>
-          <span>Amenities</span>
-        </a>
-
-        <a class="emp-nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2 text-decoration-none {{ request()->routeIs('employee.packages.*') ? 'active' : '' }}"
-           href="{{ Route::has('employee.packages.index') ? route('employee.packages.index') : '#' }}">
-          <i class="bi bi-briefcase fs-6"></i>
-          <span>Packages</span>
-        </a>
-
-        <a class="emp-nav-link d-flex align-items-center gap-3 rounded-3 px-3 py-2 text-decoration-none {{ request()->routeIs('employee.reservations.*') ? 'active' : '' }}"
-           href="{{ Route::has('employee.reservations.index') ? route('employee.reservations.index') : '#' }}">
-          <i class="bi bi-calendar fs-6"></i>
-          <span>Reservations</span>
-        </a>
-      </div>
-
-      <div class="mt-auto pt-4">
-        @if(Route::has('logout'))
-          <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="btn emp-btn-signout w-100 d-flex align-items-center justify-content-center gap-2 rounded-3 py-2 fw-semibold">
-              <i class="bi bi-box-arrow-right"></i>
-              <span>Sign Out</span>
-            </button>
-          </form>
-        @else
-          <a href="#" class="btn emp-btn-signout w-100 d-flex align-items-center justify-content-center gap-2 rounded-3 py-2 fw-semibold">
-            <i class="bi bi-box-arrow-right"></i>
-            <span>Sign Out</span>
-          </a>
-        @endif
-      </div>
-    </aside>
+    <x-employee.sidebar />
 
     <!-- ==========================================
          MAIN CONTENT
          ========================================== -->
-    <main class="flex-grow-1 p-4 p-lg-5">
+    <main class="admin-main flex-grow-1 p-4 p-lg-5">
 
       <!-- TOP HEADER -->
       <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <button type="button" class="btn admin-menu-toggle employee-menu-toggle"
+          id="employeeMenuToggle" aria-controls="employeeSidebar" aria-expanded="true"
+          aria-label="Toggle employee navigation">
+          <span class="admin-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
         <div>
           <h1 class="fw-bold mb-1 emp-page-title text-dark">Amenities</h1>
           <p class="mb-0 text-secondary small">Add-ons guests can book during their stay.</p>
@@ -167,33 +102,33 @@
                   <td class="text-nowrap px-3">&#8369;{{ number_format((float) $amenityPrice, 0) }}</td>
                   <td class="text-nowrap px-4">
                     <div class="d-inline-flex align-items-center gap-2">
-                      <button type="button" class="btn emp-btn-edit d-inline-flex align-items-center gap-1"
-                         data-bs-toggle="modal" data-bs-target="#editAmenityModal"
-                         data-update-url="{{ route('employee.amenities.update', $amenity) }}"
-                         data-name="{{ $amenityName }}" data-description="{{ $amenityDesc }}"
-                         data-price="{{ $amenityPrice }}">
-                        <i class="bi bi-pencil-square"></i>
+                      <button type="button" class="btn amenity-action-button amenity-edit-button"
+                              aria-label="Edit amenity" data-bs-toggle="modal"
+                              data-bs-target="#editAmenityModal"
+                              data-update-url="{{ route('employee.amenities.update', $amenity) }}"
+                              data-name="{{ $amenityName }}" data-description="{{ $amenityDesc }}"
+                              data-price="{{ $amenityPrice }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 20h9"></path>
+                          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                        </svg>
                         <span>Edit</span>
                       </button>
 
-                      @if(Route::has('employee.amenities.destroy'))
-                        <form method="POST"
-                              action="{{ route('employee.amenities.destroy', $amenityId) }}"
-                              onsubmit="return confirm('Delete this amenity?');"
-                              class="d-inline">
-                          @csrf
-                          @method('DELETE')
-                          <button type="submit" class="btn emp-btn-delete d-inline-flex align-items-center gap-1">
-                            <i class="bi bi-trash"></i>
-                            <span>Delete</span>
-                          </button>
-                        </form>
-                      @else
-                        <button type="button" class="btn emp-btn-delete d-inline-flex align-items-center gap-1">
-                          <i class="bi bi-trash"></i>
-                          <span>Delete</span>
-                        </button>
-                      @endif
+                      <button type="button" class="btn amenity-action-button amenity-delete-button"
+                              aria-label="Delete amenity" data-bs-toggle="modal"
+                              data-bs-target="#deleteAmenityModal"
+                              data-delete-url="{{ route('employee.amenities.destroy', $amenityId) }}"
+                              data-amenity-name="{{ $amenityName }}"
+                              data-amenity-code="M-{{ str_pad((string) $amenityId, 2, '0', STR_PAD_LEFT) }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M3 6h18"></path>
+                          <path d="M8 6V4h8v2"></path>
+                          <path d="M19 6l-1 14H6L5 6"></path>
+                          <path d="M10 11v5M14 11v5"></path>
+                        </svg>
+                        <span>Delete</span>
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -244,40 +179,121 @@
     </main>
   </div>
 
-  <div class="modal fade" id="addAmenityModal" tabindex="-1" aria-labelledby="addAmenityModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-      <form method="POST" action="{{ route('employee.amenities.store') }}">@csrf
-        <div class="modal-header"><h2 class="modal-title fs-5" id="addAmenityModalLabel">Add Amenity</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
-        <div class="modal-body">
-          <label class="form-label" for="newAmenityName">Name</label><input id="newAmenityName" class="form-control mb-3" name="amenity_name" value="{{ old('amenity_name') }}" required>
-          <label class="form-label" for="newAmenityDescription">Description</label><textarea id="newAmenityDescription" class="form-control mb-3" name="description">{{ old('description') }}</textarea>
-          <label class="form-label" for="newAmenityPrice">Price per use (₱)</label><input id="newAmenityPrice" class="form-control" type="number" min="0" step="0.01" name="price_per_use" value="{{ old('price_per_use') }}" required>
-        </div>
-        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn emp-btn-add text-white">Save Amenity</button></div>
-      </form>
-    </div></div>
+  <div class="modal fade" id="addAmenityModal" tabindex="-1"
+       aria-labelledby="addAmenityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered amenity-modal-dialog">
+      <div class="modal-content amenity-modal-content">
+        <form method="POST" action="{{ route('employee.amenities.store') }}">
+          @csrf
+          <input type="hidden" name="form_mode" value="add">
+          <div class="modal-header amenity-modal-header">
+            <h2 class="modal-title" id="addAmenityModalLabel">Add Amenity</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body amenity-modal-body">
+            <div class="mb-4">
+              <label class="form-label amenity-form-label" for="newAmenityName">Name *</label>
+              <input id="newAmenityName" class="form-control amenity-form-control"
+                     type="text" name="amenity_name" value="{{ old('amenity_name') }}"
+                     placeholder="e.g. Isabella Valley" required>
+            </div>
+            <div class="mb-4">
+              <label class="form-label amenity-form-label"
+                     for="newAmenityDescription">Description (optional)</label>
+              <textarea id="newAmenityDescription"
+                        class="form-control amenity-form-control amenity-description"
+                        name="description" rows="5"
+                        placeholder="What is included, and any limits">{{ old('description') }}</textarea>
+            </div>
+            <div>
+              <label class="form-label amenity-form-label"
+                     for="newAmenityPrice">Price Per Use (₱) *</label>
+              <input id="newAmenityPrice" class="form-control amenity-form-control"
+                     type="number" name="price_per_use" value="{{ old('price_per_use') }}"
+                     min="0" step="0.01" placeholder="00.0" required>
+            </div>
+          </div>
+          <div class="modal-footer amenity-modal-footer">
+            <button type="button" class="btn amenity-modal-cancel"
+                    data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn amenity-modal-save">Save Amenity</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
-  <div class="modal fade" id="editAmenityModal" tabindex="-1" aria-labelledby="editAmenityModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-      <form id="editAmenityForm" method="POST" action="{{ old('edit_url', '#') }}">@csrf @method('PATCH')
-        <input type="hidden" name="form_mode" value="edit"><input id="editAmenityUrl" type="hidden" name="edit_url" value="{{ old('edit_url') }}">
-        <div class="modal-header"><h2 class="modal-title fs-5" id="editAmenityModalLabel">Edit Amenity</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
-        <div class="modal-body">
-          <label class="form-label" for="editAmenityName">Name</label><input id="editAmenityName" class="form-control mb-3" name="amenity_name" value="{{ old('amenity_name') }}" required>
-          <label class="form-label" for="editAmenityDescription">Description</label><textarea id="editAmenityDescription" class="form-control mb-3" name="description">{{ old('description') }}</textarea>
-          <label class="form-label" for="editAmenityPrice">Price per use (₱)</label><input id="editAmenityPrice" class="form-control" type="number" min="0" step="0.01" name="price_per_use" value="{{ old('price_per_use') }}" required>
-        </div>
-        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn emp-btn-add text-white">Save Changes</button></div>
-      </form>
-    </div></div>
+  <div class="modal fade" id="editAmenityModal" tabindex="-1"
+       aria-labelledby="editAmenityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered amenity-modal-dialog">
+      <div class="modal-content amenity-modal-content">
+        <form id="editAmenityForm" method="POST" action="{{ old('edit_url', '#') }}">
+          @csrf
+          @method('PATCH')
+          <input type="hidden" name="form_mode" value="edit">
+          <input id="editAmenityUrl" type="hidden" name="edit_url" value="{{ old('edit_url') }}">
+          <div class="modal-header amenity-modal-header">
+            <h2 class="modal-title" id="editAmenityModalLabel">Edit Amenity</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body amenity-modal-body">
+            <div class="mb-4">
+              <label class="form-label amenity-form-label"
+                     for="editAmenityName">Name *</label>
+              <input id="editAmenityName" class="form-control amenity-form-control"
+                     type="text" name="amenity_name" value="{{ old('amenity_name') }}" required>
+            </div>
+            <div class="mb-4">
+              <label class="form-label amenity-form-label"
+                     for="editAmenityDescription">Description (optional)</label>
+              <textarea id="editAmenityDescription"
+                        class="form-control amenity-form-control amenity-description"
+                        name="description" rows="5">{{ old('description') }}</textarea>
+            </div>
+            <div>
+              <label class="form-label amenity-form-label"
+                     for="editAmenityPrice">Price Per Use (₱) *</label>
+              <input id="editAmenityPrice" class="form-control amenity-form-control"
+                     type="number" name="price_per_use" value="{{ old('price_per_use') }}"
+                     min="0" step="0.01" required>
+            </div>
+          </div>
+          <div class="modal-footer amenity-modal-footer">
+            <button type="button" class="btn amenity-modal-cancel"
+                    data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn amenity-modal-save">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="deleteAmenityModal" tabindex="-1"
+       aria-labelledby="deleteAmenityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered amenity-delete-dialog">
+      <div class="modal-content amenity-delete-content">
+        <form id="deleteAmenityForm" method="POST" action="">
+          @csrf
+          @method('DELETE')
+          <div class="modal-body amenity-delete-body">
+            <span class="amenity-delete-icon" aria-hidden="true"></span>
+            <h2 class="amenity-delete-title" id="deleteAmenityModalLabel">Delete Amenity?</h2>
+            <p class="amenity-delete-copy">
+              <strong id="deleteAmenityName">This amenity</strong>
+              (<span id="deleteAmenityCode">M-02</span>) will be permanently removed.
+              It will also disappear from any package that includes it. This can't be undone.
+            </p>
+          </div>
+          <div class="modal-footer amenity-delete-footer">
+            <button type="button" class="btn amenity-modal-cancel"
+                    data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn amenity-modal-delete">Delete Amenity</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
   <!-- Bootstrap 5 JS Bundle -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    document.getElementById('sidebarToggle').addEventListener('click', () => {
-      document.getElementById('sidebar').classList.toggle('collapsed');
-    });
       document.getElementById('editAmenityModal').addEventListener('show.bs.modal', event => {
         const button = event.relatedTarget;
         if (!button) return;
@@ -287,6 +303,13 @@
         form.elements.amenity_name.value = button.dataset.name;
         form.elements.description.value = button.dataset.description;
         form.elements.price_per_use.value = button.dataset.price;
+      });
+      document.getElementById('deleteAmenityModal').addEventListener('show.bs.modal', event => {
+        const button = event.relatedTarget;
+        const form = document.getElementById('deleteAmenityForm');
+        form.action = button.dataset.deleteUrl;
+        document.getElementById('deleteAmenityName').textContent = button.dataset.amenityName;
+        document.getElementById('deleteAmenityCode').textContent = button.dataset.amenityCode;
       });
       @if($errors->any() && old('form_mode') === 'edit')
         new bootstrap.Modal(document.getElementById('editAmenityModal')).show();

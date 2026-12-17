@@ -50,35 +50,68 @@ document.addEventListener('DOMContentLoaded', () => {
     const sidebar = document.getElementById('adminSidebar');
     const shell = document.querySelector('.admin-shell');
 
-    if (!topbarMenuToggle || !sidebarMenuToggle || !sidebar || !shell) {
-        return;
+    if (topbarMenuToggle && sidebarMenuToggle && sidebar && shell) {
+        const toggleNavigation = () => {
+            if (window.matchMedia('(min-width: 992px)').matches) {
+                const isCollapsed = shell.classList.toggle('admin-sidebar-collapsed');
+                topbarMenuToggle.setAttribute('aria-expanded', String(!isCollapsed));
+                sidebarMenuToggle.setAttribute('aria-expanded', String(!isCollapsed));
+                topbarMenuToggle.setAttribute(
+                    'aria-label',
+                    isCollapsed ? 'Open admin navigation' : 'Close admin navigation',
+                );
+                return;
+            }
+
+            bootstrap.Offcanvas.getOrCreateInstance(sidebar).toggle();
+        };
+
+        topbarMenuToggle.addEventListener('click', toggleNavigation);
+        sidebarMenuToggle.addEventListener('click', toggleNavigation);
+
+        sidebar.addEventListener('shown.bs.offcanvas', () => {
+            topbarMenuToggle.setAttribute('aria-expanded', 'true');
+            sidebarMenuToggle.setAttribute('aria-expanded', 'true');
+        });
+
+        sidebar.addEventListener('hidden.bs.offcanvas', () => {
+            topbarMenuToggle.setAttribute('aria-expanded', 'false');
+            sidebarMenuToggle.setAttribute('aria-expanded', 'false');
+        });
     }
 
-    const toggleNavigation = () => {
-        if (window.matchMedia('(min-width: 992px)').matches) {
-            const isCollapsed = shell.classList.toggle('admin-sidebar-collapsed');
-            topbarMenuToggle.setAttribute('aria-expanded', String(!isCollapsed));
-            sidebarMenuToggle.setAttribute('aria-expanded', String(!isCollapsed));
-            topbarMenuToggle.setAttribute(
-                'aria-label',
-                isCollapsed ? 'Open admin navigation' : 'Close admin navigation',
-            );
-            return;
-        }
+    const employeeMenuToggle = document.getElementById('employeeMenuToggle');
+    const employeeSidebarMenuToggle = document.getElementById('employeeSidebarMenuToggle');
+    const employeeSidebar = document.getElementById('employeeSidebar');
+    const employeeShell = document.querySelector('.employee-shell');
 
-        bootstrap.Offcanvas.getOrCreateInstance(sidebar).toggle();
-    };
+    if (employeeMenuToggle && employeeSidebarMenuToggle && employeeSidebar && employeeShell) {
+        const toggleEmployeeNavigation = () => {
+            if (window.matchMedia('(min-width: 992px)').matches) {
+                const isCollapsed = employeeShell.classList.toggle('admin-sidebar-collapsed');
+                employeeMenuToggle.setAttribute('aria-expanded', String(!isCollapsed));
+                employeeSidebarMenuToggle.setAttribute('aria-expanded', String(!isCollapsed));
+                employeeMenuToggle.setAttribute(
+                    'aria-label',
+                    isCollapsed ? 'Open employee navigation' : 'Close employee navigation',
+                );
+                return;
+            }
 
-    topbarMenuToggle.addEventListener('click', toggleNavigation);
-    sidebarMenuToggle.addEventListener('click', toggleNavigation);
+            bootstrap.Offcanvas.getOrCreateInstance(employeeSidebar).toggle();
+        };
 
-    sidebar.addEventListener('shown.bs.offcanvas', () => {
-        topbarMenuToggle.setAttribute('aria-expanded', 'true');
-        sidebarMenuToggle.setAttribute('aria-expanded', 'true');
-    });
+        employeeMenuToggle.addEventListener('click', toggleEmployeeNavigation);
+        employeeSidebarMenuToggle.addEventListener('click', toggleEmployeeNavigation);
 
-    sidebar.addEventListener('hidden.bs.offcanvas', () => {
-        topbarMenuToggle.setAttribute('aria-expanded', 'false');
-        sidebarMenuToggle.setAttribute('aria-expanded', 'false');
-    });
+        employeeSidebar.addEventListener('shown.bs.offcanvas', () => {
+            employeeMenuToggle.setAttribute('aria-expanded', 'true');
+            employeeSidebarMenuToggle.setAttribute('aria-expanded', 'true');
+        });
+
+        employeeSidebar.addEventListener('hidden.bs.offcanvas', () => {
+            employeeMenuToggle.setAttribute('aria-expanded', 'false');
+            employeeSidebarMenuToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
 });

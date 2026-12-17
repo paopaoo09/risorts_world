@@ -9,6 +9,7 @@ use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class EmployeeDashboardTest extends TestCase
@@ -20,25 +21,50 @@ class EmployeeDashboardTest extends TestCase
         $employee = User::factory()->employee()->create();
 
         $this->actingAs($employee);
-        $this->get(route('employee.dashboard'))->assertOk();
-        $this->get(route('employee.accommodations.index'))
+        $this->assertEmployeeSidebar($this->get(route('employee.dashboard'))->assertOk());
+        $this->assertEmployeeSidebar($this->get(route('employee.accommodations.index'))
             ->assertOk()
             ->assertSee('addAccommodationModal')
-            ->assertSee('editAccommodationModal');
-        $this->get(route('employee.amenities.index'))
+            ->assertSee('editAccommodationModal')
+            ->assertSee('deleteAccommodationModal')
+            ->assertSee('accommodation-modal-header')
+            ->assertSee('accommodation-delete-body'));
+        $this->assertEmployeeSidebar($this->get(route('employee.amenities.index'))
             ->assertOk()
             ->assertSee('addAmenityModal')
-            ->assertSee('editAmenityModal');
-        $this->get(route('employee.packages.index'))
+            ->assertSee('editAmenityModal')
+            ->assertSee('deleteAmenityModal')
+            ->assertSee('amenity-modal-header')
+            ->assertSee('amenity-delete-body'));
+        $this->assertEmployeeSidebar($this->get(route('employee.packages.index'))
             ->assertOk()
             ->assertSee('addPackageModal')
-            ->assertSee('editPackageModal');
-        $this->get(route('employee.reservations.index'))->assertOk();
+            ->assertSee('editPackageModal')
+            ->assertSee('deletePackageModal')
+            ->assertSee('package-modal-header')
+            ->assertSee('package-delete-body'));
+        $this->assertEmployeeSidebar($this->get(route('employee.reservations.index'))->assertOk());
         $this->get(route('admin.users.index'))->assertForbidden();
         $this->get(route('admin.logs.index'))->assertForbidden();
 
         $this->assertFalse(Route::has('employee.users.index'));
         $this->assertFalse(Route::has('employee.logs.index'));
+    }
+
+    private function assertEmployeeSidebar(TestResponse $response): void
+    {
+        $response->assertSee('aria-label="Employee navigation"', false)
+            ->assertSee('offcanvas-lg offcanvas-start', false)
+            ->assertSee('id="employeeMenuToggle"', false)
+            ->assertSee('id="employeeSidebarMenuToggle"', false)
+            ->assertSee('Home')
+            ->assertSee('Accommodations')
+            ->assertSee('Amenities')
+            ->assertSee('Packages')
+            ->assertSee('Reservations')
+            ->assertSee('Sign Out')
+            ->assertDontSee(route('admin.users.index'), false)
+            ->assertDontSee(route('admin.logs.index'), false);
     }
 
     public function test_employee_can_create_update_and_delete_accommodations_amenities_and_packages(): void
@@ -179,6 +205,14 @@ class EmployeeDashboardTest extends TestCase
         ]);
         $this->get(route('employee.reservations.index'))
             ->assertOk()
+            ->assertSee('addReservationModal')
+            ->assertSee('editReservationModal')
+            ->assertSee('deleteReservationModal')
+            ->assertSee('reservation-modal-header')
+            ->assertSee('reservation-delete-body')
+            ->assertSee('reservation-modal-save')
+            ->assertSee(route('employee.reservations.update', $reservation), false)
+            ->assertSee(route('employee.reservations.destroy', $reservation), false)
             ->assertSee("confirm('Accept this reservation?');", false)
             ->assertSee("confirm('Deny this reservation?');", false);
 
@@ -199,9 +233,43 @@ class EmployeeDashboardTest extends TestCase
             'status' => 'Denied',
         ])->assertStatus(409);
 
+        $this->patch(route('employee.reservations.update', $reservation), [
+            'customer_name' => 'Maria Updated',
+            'customer_email' => 'maria@example.com',
+            'accommodation_id' => $accommodation->accommodation_id,
+            'check_in_date' => '2026-11-10',
+            'check_out_date' => '2026-11-13',
+            'guest_count' => 3,
+            'reservation_status' => 'Approved',
+        ])->assertRedirect(route('employee.reservations.index', ['status' => 'Pending']));
+        $this->assertDatabaseHas('reservations', [
+            'reservation_id' => $reservation->reservation_id,
+            'guest_count' => 3,
+            'total_price' => 22500,
+            'reservation_status' => 'Approved',
+        ]);
+        $this->assertDatabaseHas('users', [
+            'user_id' => $reservation->user_id,
+            'full_name' => 'Maria Updated',
+        ]);
+
+        $this->delete(route('employee.reservations.destroy', $reservation))
+            ->assertRedirect(route('employee.reservations.index', ['status' => 'Pending']));
+        $this->assertDatabaseMissing('reservations', [
+            'reservation_id' => $reservation->reservation_id,
+        ]);
+
         $this->assertDatabaseHas('logs', [
             'user_id' => $employee->user_id,
             'action' => "Approved reservation #{$reservation->reservation_id}",
+        ]);
+        $this->assertDatabaseHas('logs', [
+            'user_id' => $employee->user_id,
+            'action' => "Updated reservation #{$reservation->reservation_id}",
+        ]);
+        $this->assertDatabaseHas('logs', [
+            'user_id' => $employee->user_id,
+            'action' => "Deleted reservation #{$reservation->reservation_id}",
         ]);
     }
 }

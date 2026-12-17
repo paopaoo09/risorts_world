@@ -51,6 +51,16 @@
 
             @auth
                 <span>{{ Auth::user()->name }}</span>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="nav-logout" aria-label="Sign out" title="Sign out">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M10 17l5-5-5-5"></path>
+                            <path d="M15 12H3"></path>
+                            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
+                        </svg>
+                    </button>
+                </form>
             @else
                 <a href="{{ url('/login') }}" class="nav-login">
                     Login

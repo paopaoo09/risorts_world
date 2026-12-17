@@ -23,6 +23,10 @@
         @apply mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#9b111e] px-5 py-3.5 text-base font-semibold text-white shadow-md transition hover:bg-[#7a0d17] focus:outline-none focus:ring-2 focus:ring-[#9b111e]/40 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
     }
 
+    .auth-btn-secondary {
+        @apply mt-4 flex w-full items-center justify-center gap-3 rounded-full border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1d3b6e]/30 focus:ring-offset-2;
+    }
+
     .auth-rise {
         animation: auth-rise 0.45s ease-out both;
     }
@@ -48,7 +52,7 @@
     --red: #8b0000;
 }
 
-.nav {
+header.nav {
     position: sticky;
     top: 0;
     z-index: 50;
@@ -63,34 +67,35 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     width: 100%;
-    max-width: 1400px;
-    height: 76px;
+    max-width: 1050px;
+    height: 54px;
     margin: auto;
-    padding: 0 2rem;
+    padding: 0 1rem;
 }
 
 .nav-links {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 2rem;
+    gap: 1.5rem;
     list-style: none;
     margin: 0;
     padding: 0;
     min-width: 0;
 }
 
-.nav a {
+header.nav .nav-links a {
     color: var(--navy);
     text-decoration: none;
     text-transform: uppercase;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     white-space: nowrap;
     border-bottom: 2px solid transparent;
 }
 
-.nav a:hover,
-.nav a.active {
+header.nav .nav-links a:hover,
+header.nav .nav-links a.active,
+header.nav .nav-login:hover {
     color: var(--red);
     border-color: var(--red);
 }
@@ -104,7 +109,7 @@
 }
 
 .nav-logo img {
-    height: 80px;
+    height: 48px;
     width: auto;
     max-width: 100%;
     display: block;
@@ -115,18 +120,54 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 2rem;
+    gap: 1rem;
+    font-size: 0.9rem;
 }
 
-.nav .nav-login {
+header.nav .nav-login {
+    color: var(--navy);
+    text-decoration: none;
     text-transform: none;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+}
+
+.nav-logout {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    background: none;
+    color: var(--navy);
+    cursor: pointer;
+    font: inherit;
+    border-radius: 50%;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-logout:hover {
+    color: var(--red);
+    background: rgba(139, 0, 0, 0.08);
+}
+
+.nav-logout svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
 }
 
 .nav-avatar {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     background: var(--red);
     flex-shrink: 0;
@@ -364,80 +405,24 @@ img {
   color: var(--emp-amber-text);
 }
 
-/* Sidebar */
-.emp-sidebar {
-  width: 245px;
-  flex-shrink: 0;
+/* Employee navigation uses the admin layout with its own palette. */
+.admin-sidebar.emp-sidebar {
   background-color: var(--emp-bg-sidebar);
-  transition: width 0.25s ease;
+  border-color: #dedede;
 }
 
-.emp-sidebar-icon {
-  height: 44px;
-  width: 44px;
-  object-fit: contain;
-  flex-shrink: 0;
+.employee-menu-toggle {
+  display: none;
 }
 
-.emp-sidebar-logo {
-  max-height: 36px;
-  width: auto;
-  object-fit: contain;
+.employee-shell.admin-sidebar-collapsed .employee-menu-toggle {
+  display: grid;
 }
 
-.emp-sidebar-menu {
-  background-color: var(--emp-bg-sidebar) !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.emp-sidebar .emp-nav-link {
-  color: #551107 !important;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-  font-weight: 500;
-  font-size: 0.95rem;
-  text-transform: none !important;
-  letter-spacing: normal !important;
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  outline: none !important;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.emp-sidebar .emp-nav-link:hover {
-  background-color: rgba(85, 17, 7, 0.08) !important;
-  color: #551107 !important;
-  border: none !important;
-}
-
-.emp-sidebar .emp-nav-link.active {
-  background-color: #551107 !important;
-  color: #ffffff !important;
-}
-
-.emp-btn-signout {
-  color: #7a1c14;
-  border: 1.5px solid #8c3b32;
-  font-size: 0.92rem;
-  background-color: transparent;
-}
-
-.emp-btn-signout:hover {
-  background-color: #551107;
-  border-color: #551107;
-  color: #ffffff;
-}
-
-/* Collapsed Sidebar */
-.emp-sidebar.collapsed {
-  width: 78px;
-}
-
-.emp-sidebar.collapsed .emp-logo-group,
-.emp-sidebar.collapsed .emp-nav-link span,
-.emp-sidebar.collapsed .emp-btn-signout span {
-  display: none !important;
+@media (max-width: 991.98px) {
+  .employee-menu-toggle {
+    display: grid;
+  }
 }
 
 /* Shared Table Card & Pagination */
@@ -478,11 +463,7 @@ img {
   color: #111827;
 }
 
-@media (max-width: 767.98px) {
-  .emp-sidebar {
-    width: 100%;
-  }
-}
+
 
 /* --------------------------------------------------------------------------
    2. DASHBOARD PAGE

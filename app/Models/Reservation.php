@@ -15,8 +15,16 @@ class Reservation extends Model
         'check_out_date',
         'guest_count',
         'total_price',
+        'reservation_details',
         'reservation_status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'reservation_details' => 'array',
+        ];
+    }
 
     public function user(): BelongsTo
     {

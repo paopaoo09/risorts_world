@@ -107,11 +107,18 @@
           <p class="mb-0 text-secondary small">Manage rooms, rates and availability.</p>
         </div>
 
-        <a href="{{ Route::has('employee.accommodations.create') ? route('employee.accommodations.create') : '#' }}"
-           class="btn emp-btn-add rounded-3 px-3 py-2 fw-semibold text-white text-decoration-none">
+        <button type="button" class="btn emp-btn-add rounded-3 px-3 py-2 fw-semibold text-white"
+                data-bs-toggle="modal" data-bs-target="#addAccommodationModal">
           + Add Accommodation
-        </a>
+        </button>
       </header>
+
+      @if(session('status'))
+        <div class="alert alert-success" role="status">{{ session('status') }}</div>
+      @endif
+      @if($errors->any())
+        <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
+      @endif
 
       <!-- SUMMARY STAT CARDS (Matched to Dashboard Palette) -->
       <section class="row g-3 mb-4">
@@ -173,6 +180,8 @@
               >
                 <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>All</option>
                 <option value="available" {{ request('status') === 'available' ? 'selected' : '' }}>Available</option>
+                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
+                <option value="unavailable" {{ request('status') === 'unavailable' ? 'selected' : '' }}>Unavailable</option>
                 <option value="occupied" {{ request('status') === 'occupied' ? 'selected' : '' }}>Occupied</option>
                 <option value="maintenance" {{ request('status') === 'maintenance' ? 'selected' : '' }}>Maintenance</option>
               </select>
@@ -216,11 +225,18 @@
                   </td>
                   <td class="text-nowrap py-3 px-3 text-center">
                     <div class="d-inline-flex align-items-center gap-1">
-                      <a href="{{ Route::has('employee.accommodations.edit') ? route('employee.accommodations.edit', $id) : '#' }}"
-                         class="btn btn-sm emp-action-btn"
-                         title="Edit">
+                      <button type="button" class="btn btn-sm emp-action-btn" title="Edit"
+                              aria-label="Edit accommodation"
+                              data-bs-toggle="modal" data-bs-target="#editAccommodationModal"
+                              data-update-url="{{ route('employee.accommodations.update', $accommodation) }}"
+                              data-name="{{ $accommodation->accommodation_name }}"
+                              data-type="{{ $accommodation->accommodation_type }}"
+                              data-capacity="{{ $accommodation->capacity }}"
+                              data-price="{{ $accommodation->price_per_night }}"
+                              data-status="{{ $accommodation->availability_status }}"
+                              data-description="{{ $accommodation->description }}">
                         <i class="bi bi-pencil-square text-dark"></i>
-                      </a>
+                      </button>
                       @if(Route::has('employee.accommodations.destroy'))
                         <form method="POST" action="{{ route('employee.accommodations.destroy', $id) }}"
                               onsubmit="return confirm('Delete this accommodation?');">
@@ -278,12 +294,72 @@
     </main>
   </div>
 
+  <div class="modal fade" id="addAccommodationModal" tabindex="-1" aria-labelledby="addAccommodationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <form method="POST" action="{{ route('employee.accommodations.store') }}">
+        @csrf
+        <div class="modal-header"><h2 class="modal-title fs-5" id="addAccommodationModalLabel">Add Accommodation</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body">
+          <label class="form-label" for="newAccommodationName">Name</label>
+          <input id="newAccommodationName" class="form-control mb-3" name="accommodation_name" value="{{ old('accommodation_name') }}" required>
+          <label class="form-label" for="newAccommodationType">Type</label>
+          <select id="newAccommodationType" class="form-select mb-3" name="accommodation_type" required>@foreach(['Room', 'Villa', 'Cottage'] as $type)<option value="{{ $type }}" @selected(old('accommodation_type', 'Room') === $type)>{{ $type }}</option>@endforeach</select>
+          <label class="form-label" for="newAccommodationCapacity">Capacity</label>
+          <input id="newAccommodationCapacity" class="form-control mb-3" type="number" min="1" max="100" name="capacity" value="{{ old('capacity') }}" required>
+          <label class="form-label" for="newAccommodationPrice">Price per night (₱)</label>
+          <input id="newAccommodationPrice" class="form-control mb-3" type="number" min="0" step="0.01" name="price_per_night" value="{{ old('price_per_night') }}" required>
+          <label class="form-label" for="newAccommodationStatus">Status</label>
+          <select id="newAccommodationStatus" class="form-select mb-3" name="availability_status" required>@foreach(['Available', 'Pending', 'Unavailable'] as $status)<option value="{{ $status }}" @selected(old('availability_status', 'Available') === $status)>{{ $status }}</option>@endforeach</select>
+          <label class="form-label" for="newAccommodationDescription">Description</label>
+          <textarea id="newAccommodationDescription" class="form-control" name="description">{{ old('description') }}</textarea>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn emp-btn-add text-white">Save Accommodation</button></div>
+      </form>
+    </div></div>
+  </div>
+  <div class="modal fade" id="editAccommodationModal" tabindex="-1" aria-labelledby="editAccommodationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <form id="editAccommodationForm" method="POST" action="{{ old('edit_url', '#') }}">
+        @csrf @method('PATCH')
+        <input type="hidden" name="form_mode" value="edit"><input id="editAccommodationUrl" type="hidden" name="edit_url" value="{{ old('edit_url') }}">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="editAccommodationModalLabel">Edit Accommodation</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body">
+          <label class="form-label" for="editAccommodationName">Name</label><input id="editAccommodationName" class="form-control mb-3" name="accommodation_name" value="{{ old('accommodation_name') }}" required>
+          <label class="form-label" for="editAccommodationType">Type</label><select id="editAccommodationType" class="form-select mb-3" name="accommodation_type" required>@foreach(['Room', 'Villa', 'Cottage'] as $type)<option value="{{ $type }}" @selected(old('accommodation_type') === $type)>{{ $type }}</option>@endforeach</select>
+          <label class="form-label" for="editAccommodationCapacity">Capacity</label><input id="editAccommodationCapacity" class="form-control mb-3" type="number" min="1" max="100" name="capacity" value="{{ old('capacity') }}" required>
+          <label class="form-label" for="editAccommodationPrice">Price per night (₱)</label><input id="editAccommodationPrice" class="form-control mb-3" type="number" min="0" step="0.01" name="price_per_night" value="{{ old('price_per_night') }}" required>
+          <label class="form-label" for="editAccommodationStatus">Status</label><select id="editAccommodationStatus" class="form-select mb-3" name="availability_status" required>@foreach(['Available', 'Pending', 'Unavailable'] as $status)<option value="{{ $status }}" @selected(old('availability_status') === $status)>{{ $status }}</option>@endforeach</select>
+          <label class="form-label" for="editAccommodationDescription">Description</label><textarea id="editAccommodationDescription" class="form-control" name="description">{{ old('description') }}</textarea>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn emp-btn-add text-white">Save Changes</button></div>
+      </form>
+    </div></div>
+  </div>
+
   <!-- Bootstrap 5 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     document.getElementById('sidebarToggle').addEventListener('click', () => {
       document.getElementById('sidebar').classList.toggle('collapsed');
     });
+    document.getElementById('editAccommodationModal').addEventListener('show.bs.modal', event => {
+      const button = event.relatedTarget;
+      if (!button) return;
+      const form = document.getElementById('editAccommodationForm');
+      form.action = button.dataset.updateUrl;
+      document.getElementById('editAccommodationUrl').value = button.dataset.updateUrl;
+      form.elements.accommodation_name.value = button.dataset.name;
+      form.elements.accommodation_type.value = button.dataset.type;
+      form.elements.capacity.value = button.dataset.capacity;
+      form.elements.price_per_night.value = button.dataset.price;
+      form.elements.availability_status.value = button.dataset.status;
+      form.elements.description.value = button.dataset.description;
+    });
+    @if($errors->any() && old('form_mode') === 'edit')
+      new bootstrap.Modal(document.getElementById('editAccommodationModal')).show();
+    @elseif($errors->any())
+      new bootstrap.Modal(document.getElementById('addAccommodationModal')).show();
+    @endif
   </script>
 </body>
 </html>

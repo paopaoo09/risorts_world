@@ -17,6 +17,9 @@ use App\Http\Controllers\Employee\EmpReservationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Customer\ReservationController as CustomerReservationController;
+use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
+use App\Http\Controllers\Customer\RoomController as CustomerRoomController;
+use App\Http\Controllers\Customer\AmenityController as CustomerAmenityController;
 
 // Sign in with Google
 Route::middleware('guest')->group(function () {
@@ -24,19 +27,16 @@ Route::middleware('guest')->group(function () {
     Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
 });
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [CustomerDashboardController::class, 'index'])->name('home');
+Route::get('/dashboard', function () {
+    return redirect()->route(auth()->user()->dashboardRoute());
+})->middleware('auth')->name('dashboard');
 
 Route::get('/footer', function () {
     return view('footer-preview');
 });
 
-// =========================================================================
-// TEMPORARY OPEN EMPLOYEE ROUTES (No login required during development)
-// Move these inside the 'role:admin,employee' middleware group once login is ready
-// =========================================================================
-Route::prefix('employee')->name('employee.')->group(function () {
+Route::middleware(['auth', 'role:admin,employee'])->prefix('employee')->name('employee.')->group(function () {
     // Dashboard
     Route::get('/dashboard', [EmpDashboardController::class, 'index'])
         ->name('dashboard');
@@ -44,6 +44,12 @@ Route::prefix('employee')->name('employee.')->group(function () {
     // Accommodations
     Route::get('/accommodations', [EmpAccommodationController::class, 'index'])
         ->name('accommodations.index');
+    Route::post('/accommodations', [EmpAccommodationController::class, 'store'])
+        ->name('accommodations.store');
+    Route::patch('/accommodations/{accommodation}', [EmpAccommodationController::class, 'update'])
+        ->name('accommodations.update');
+    Route::delete('/accommodations/{accommodation}', [EmpAccommodationController::class, 'destroy'])
+        ->name('accommodations.destroy');
 
     // Packages
     Route::get('/packages', [EmpPackagesController::class, 'index'])
@@ -83,12 +89,19 @@ Route::view('/general-policy', 'pages.policy')->name('general-policy');
 Route::view('/privacy-policy', 'pages.privacypolicy')->name('privacy-policy');
 
 
-    // Reservation page
+Route::get('/rooms', [CustomerRoomController::class, 'index'])->name('rooms.index');
+Route::get('/amenities', [CustomerAmenityController::class, 'index'])->name('amenities.index');
+
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/customer/reservations', [CustomerReservationController::class, 'index'])
+        ->name('customer.reservations.index');
     Route::get('/reservation', [CustomerReservationController::class, 'create'])->name('reservation.create');
     Route::post('/reservation', [CustomerReservationController::class, 'store'])->name('reservation.store');
     Route::get('/reservation/confirmed', [CustomerReservationController::class, 'confirmed'])->name('reservation.confirmed');
-//unchanged baba
-    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::post('/reservation/confirm', [CustomerReservationController::class, 'confirm'])->name('reservation.confirm');
+    Route::get('/reservation/confirmed/{reservation:reservation_id}', [CustomerReservationController::class, 'receipt'])->name('reservation.receipt');
+});
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
         Route::get('/accommodations', [AccommodationController::class, 'index'])
@@ -137,13 +150,8 @@ Route::view('/privacy-policy', 'pages.privacypolicy')->name('privacy-policy');
             ->name('logs.index');
         Route::patch('/logs/{log}', [LogController::class, 'update'])
             ->name('logs.update');
-    });
+});
 
-    Route::middleware('role:admin,employee')->prefix('employee')->name('employee.')->group(function () {
-        // Uncomment this once login is ready:
-        // Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    });
-
-    Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
-        Route::view('/dashboard', 'customer.dashboard')->name('dashboard');
-    });
+Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
+    Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
+});

@@ -230,13 +230,14 @@
                         'cancelled' => 'emp-badge-cancelled',
                         default => 'emp-badge-pending',
                       };
-                      $showUrl = Route::has('employee.reservations.show')
-                        ? route('employee.reservations.show', $reservation->reservation_id)
-                        : '#';
+                      $showUrl = route('employee.reservations.index', [
+                        'status' => 'All',
+                        'search' => $reservation->reservation_id,
+                      ]);
                     @endphp
                     <tr>
                       <td class="fw-bold text-nowrap py-3 px-3">#{{ $reservation->reservation_id }}</td>
-                      <td class="text-nowrap py-3 px-3">{{ $reservation->user->name ?? 'Guest' }}</td>
+                      <td class="text-nowrap py-3 px-3">{{ $reservation->user->full_name ?? 'Guest' }}</td>
                       <td class="text-nowrap py-3 px-3">{{ \Carbon\Carbon::parse($reservation->check_in_date)->format('M j') }}</td>
                       <td class="text-nowrap py-3 px-3">{{ \Carbon\Carbon::parse($reservation->check_out_date)->format('M j') }}</td>
                       <td class="text-nowrap py-3 px-3">&#8369;{{ number_format($reservation->total_price, 0) }}</td>
@@ -295,12 +296,7 @@
               @endforelse
             </ul>
 
-            <div class="mt-auto pt-2">
-              <a href="{{ Route::has('employee.logs.index') ? route('employee.logs.index') : '#' }}"
-                 class="fw-bold text-decoration-underline emp-footer-link">
-                View all logs
-              </a>
-            </div>
+            <div class="mt-auto pt-2 small text-secondary">Latest resort activity</div>
           </div>
         </div>
 

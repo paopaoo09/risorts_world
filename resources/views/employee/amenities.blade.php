@@ -103,10 +103,10 @@
           <p class="mb-0 text-secondary small">Add-ons guests can book during their stay.</p>
         </div>
 
-        <a href="{{ Route::has('employee.amenities.create') ? route('employee.amenities.create') : '#' }}"
-           class="btn emp-btn-add rounded-3 px-4 py-2 fw-semibold text-white text-decoration-none">
+        <button type="button" class="btn emp-btn-add rounded-3 px-4 py-2 fw-semibold text-white"
+                data-bs-toggle="modal" data-bs-target="#addAmenityModal">
           + Add Amenity
-        </a>
+        </button>
       </header>
 
       @if(session('status'))
@@ -114,6 +114,9 @@
           {{ session('status') }}
           <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
+      @endif
+      @if($errors->any())
+        <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
       @endif
 
       <!-- AMENITIES TABLE CARD -->
@@ -164,11 +167,14 @@
                   <td class="text-nowrap px-3">&#8369;{{ number_format((float) $amenityPrice, 0) }}</td>
                   <td class="text-nowrap px-4">
                     <div class="d-inline-flex align-items-center gap-2">
-                      <a href="{{ Route::has('employee.amenities.edit') ? route('employee.amenities.edit', $amenityId) : '#' }}"
-                         class="btn emp-btn-edit d-inline-flex align-items-center gap-1 text-decoration-none">
+                      <button type="button" class="btn emp-btn-edit d-inline-flex align-items-center gap-1"
+                         data-bs-toggle="modal" data-bs-target="#editAmenityModal"
+                         data-update-url="{{ route('employee.amenities.update', $amenity) }}"
+                         data-name="{{ $amenityName }}" data-description="{{ $amenityDesc }}"
+                         data-price="{{ $amenityPrice }}">
                         <i class="bi bi-pencil-square"></i>
                         <span>Edit</span>
-                      </a>
+                      </button>
 
                       @if(Route::has('employee.amenities.destroy'))
                         <form method="POST"
@@ -238,12 +244,55 @@
     </main>
   </div>
 
+  <div class="modal fade" id="addAmenityModal" tabindex="-1" aria-labelledby="addAmenityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <form method="POST" action="{{ route('employee.amenities.store') }}">@csrf
+        <div class="modal-header"><h2 class="modal-title fs-5" id="addAmenityModalLabel">Add Amenity</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body">
+          <label class="form-label" for="newAmenityName">Name</label><input id="newAmenityName" class="form-control mb-3" name="amenity_name" value="{{ old('amenity_name') }}" required>
+          <label class="form-label" for="newAmenityDescription">Description</label><textarea id="newAmenityDescription" class="form-control mb-3" name="description">{{ old('description') }}</textarea>
+          <label class="form-label" for="newAmenityPrice">Price per use (₱)</label><input id="newAmenityPrice" class="form-control" type="number" min="0" step="0.01" name="price_per_use" value="{{ old('price_per_use') }}" required>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn emp-btn-add text-white">Save Amenity</button></div>
+      </form>
+    </div></div>
+  </div>
+  <div class="modal fade" id="editAmenityModal" tabindex="-1" aria-labelledby="editAmenityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <form id="editAmenityForm" method="POST" action="{{ old('edit_url', '#') }}">@csrf @method('PATCH')
+        <input type="hidden" name="form_mode" value="edit"><input id="editAmenityUrl" type="hidden" name="edit_url" value="{{ old('edit_url') }}">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="editAmenityModalLabel">Edit Amenity</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body">
+          <label class="form-label" for="editAmenityName">Name</label><input id="editAmenityName" class="form-control mb-3" name="amenity_name" value="{{ old('amenity_name') }}" required>
+          <label class="form-label" for="editAmenityDescription">Description</label><textarea id="editAmenityDescription" class="form-control mb-3" name="description">{{ old('description') }}</textarea>
+          <label class="form-label" for="editAmenityPrice">Price per use (₱)</label><input id="editAmenityPrice" class="form-control" type="number" min="0" step="0.01" name="price_per_use" value="{{ old('price_per_use') }}" required>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn emp-btn-add text-white">Save Changes</button></div>
+      </form>
+    </div></div>
+  </div>
+
   <!-- Bootstrap 5 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     document.getElementById('sidebarToggle').addEventListener('click', () => {
       document.getElementById('sidebar').classList.toggle('collapsed');
     });
+      document.getElementById('editAmenityModal').addEventListener('show.bs.modal', event => {
+        const button = event.relatedTarget;
+        if (!button) return;
+        const form = document.getElementById('editAmenityForm');
+        form.action = button.dataset.updateUrl;
+        document.getElementById('editAmenityUrl').value = button.dataset.updateUrl;
+        form.elements.amenity_name.value = button.dataset.name;
+        form.elements.description.value = button.dataset.description;
+        form.elements.price_per_use.value = button.dataset.price;
+      });
+      @if($errors->any() && old('form_mode') === 'edit')
+        new bootstrap.Modal(document.getElementById('editAmenityModal')).show();
+      @elseif($errors->any())
+        new bootstrap.Modal(document.getElementById('addAmenityModal')).show();
+      @endif
   </script>
 </body>
 </html>

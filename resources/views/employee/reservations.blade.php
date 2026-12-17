@@ -223,9 +223,10 @@
                   </td>
                   <td class="text-nowrap px-4">
                     <div class="d-inline-flex align-items-center gap-2">
-                      @if(Route::has('employee.reservations.updateStatus'))
+                      @if($rawStatus === 'Pending' && Route::has('employee.reservations.updateStatus'))
                         <form method="POST"
                               action="{{ route('employee.reservations.updateStatus', $resId) }}"
+                              onsubmit="return confirm('Accept this reservation?');"
                               class="d-inline">
                           @csrf
                           @method('PATCH')
@@ -238,6 +239,7 @@
 
                         <form method="POST"
                               action="{{ route('employee.reservations.updateStatus', $resId) }}"
+                              onsubmit="return confirm('Deny this reservation?');"
                               class="d-inline">
                           @csrf
                           @method('PATCH')
@@ -247,15 +249,8 @@
                             <span>Deny</span>
                           </button>
                         </form>
-                      @else
-                        <button type="button" class="btn emp-btn-accept d-inline-flex align-items-center gap-1">
-                          <i class="bi bi-check"></i>
-                          <span>Accept</span>
-                        </button>
-                        <button type="button" class="btn emp-btn-deny d-inline-flex align-items-center gap-1">
-                          <i class="bi bi-x"></i>
-                          <span>Deny</span>
-                        </button>
+                      @elseif($rawStatus !== 'Pending')
+                        <span class="text-secondary small">Reviewed</span>
                       @endif
                     </div>
                   </td>

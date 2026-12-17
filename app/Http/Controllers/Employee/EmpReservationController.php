@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class EmpReservationController extends Controller
 {
@@ -76,6 +77,7 @@ class EmpReservationController extends Controller
             'guest_count' => ['required', 'integer', 'min:1', 'max:100'],
             'reservation_status' => ['required', 'in:Pending,Approved,Declined,Denied'],
         ]);
+        $this->ensureCustomerEmail($validated['customer_email']);
 
         $status = $validated['reservation_status'] === 'Declined' ? 'Denied' : $validated['reservation_status'];
         $accommodation = Accommodation::findOrFail($validated['accommodation_id']);
@@ -147,6 +149,7 @@ class EmpReservationController extends Controller
             'guest_count' => ['required', 'integer', 'min:1', 'max:100'],
             'reservation_status' => ['required', 'in:Pending,Approved,Declined,Denied'],
         ]);
+        $this->ensureCustomerEmail($validated['customer_email']);
 
         $status = $validated['reservation_status'] === 'Declined' ? 'Denied' : $validated['reservation_status'];
         $accommodation = Accommodation::findOrFail($validated['accommodation_id']);
@@ -214,6 +217,7 @@ class EmpReservationController extends Controller
         ]);
 
         $dbStatus = $validated['status'] === 'Declined' ? 'Denied' : $validated['status'];
+        abort_unless($reservation->reservation_status === 'Pending', 409, 'Only pending reservations can be reviewed.');
         $reservation->update(['reservation_status' => $dbStatus]);
 
         AdminActivityLogger::record(
@@ -235,5 +239,16 @@ class EmpReservationController extends Controller
         return redirect()
             ->route('employee.reservations.index', ['status' => 'Pending'])
             ->with('status', 'Reservation deleted successfully.');
+    }
+
+    private function ensureCustomerEmail(string $email): void
+    {
+        $account = User::where('email', $email)->first();
+
+        if ($account && ! $account->isCustomer()) {
+            throw ValidationException::withMessages([
+                'customer_email' => 'This email belongs to a non-customer account.',
+            ]);
+        }
     }
 }

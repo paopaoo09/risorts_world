@@ -1,7 +1,7 @@
-@props(['code', 'addon'])
+@props(['code', 'addon', 'draft' => []])
 
 @php
-    $oldAddons = old('addons', []);
+    $oldAddons = old('addons', $draft['addon_codes'] ?? []);
     $checked = is_array($oldAddons) && in_array($code, $oldAddons, true);
 @endphp
 
@@ -28,7 +28,7 @@
                        name="{{ $code }}_{{ $field }}"
                        data-unit="{{ strtolower($label) }}"
                        class="form-control form-control-sm addon-input @error($code . '_' . $field) is-invalid @enderror"
-                       value="{{ old($code . '_' . $field, 1) }}"
+                       value="{{ old($code . '_' . $field, $draft['addon_quantities'][$code . '_' . $field] ?? 1) }}"
                        @disabled(! $checked)>
             </label>
         @endforeach
